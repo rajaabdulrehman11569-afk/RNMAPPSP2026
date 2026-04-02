@@ -16,7 +16,7 @@ export default function LoginScreen({ navigation }) {
         <Text style={styles.title}>Home Budgeting</Text>
 
         <Image
-          source={require('../assets/budget.png')} // ✅ make sure path is correct
+          source={require('../assests/budget.png')} // ✅ make sure path is correct
           style={styles.image}
         />
       </LinearGradient>

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 export default function SignupScreen({ navigation }) {
-  // ✅ Add state for each input
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
@@ -12,14 +11,22 @@ export default function SignupScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
+      
       {/* Top Gradient Section */}
       <LinearGradient colors={['#3A4DFF', '#1E2ABF']} style={styles.top}>
-        <Text style={styles.title}>Home Budgetting</Text>
+        <Text style={styles.title}>Home Budgeting</Text>
+
+        {/* ✅ Image Added */}
+        <Image
+          source={require('../assests/budget.png')} 
+          style={styles.image}
+        />
       </LinearGradient>
 
       {/* Form Section */}
       <View style={styles.form}>
-        {/* Name Input */}
+
+        {/* Name */}
         <View style={styles.inputContainer}>
           <Icon name="person" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -31,20 +38,20 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Password Input */}
+        {/* Password */}
         <View style={styles.inputContainer}>
           <Icon name="lock" size={20} color="#666" style={styles.icon} />
           <TextInput
             placeholder="Password"
-            style={styles.input}
             secureTextEntry
+            style={styles.input}
             value={password}
             onChangeText={setPassword}
             placeholderTextColor="#999"
           />
         </View>
 
-        {/* Email Input */}
+        {/* Email */}
         <View style={styles.inputContainer}>
           <Icon name="email" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -57,7 +64,7 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Phone Input */}
+        {/* Phone */}
         <View style={styles.inputContainer}>
           <Icon name="phone" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -70,17 +77,17 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Submit Button */}
+        {/* Button */}
         <TouchableOpacity
           style={styles.button}
           onPress={() => {
-            // For now just log the data
             console.log({ name, password, email, phone });
             navigation.navigate('Dashboard');
           }}
         >
-          <Text style={styles.btnText}>Submit</Text>
+          <Text style={styles.btnText}>Sign Up</Text>
         </TouchableOpacity>
+
       </View>
     </ScrollView>
   );
@@ -88,8 +95,26 @@ export default function SignupScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  top: { flex: 0.4, justifyContent: 'center', alignItems: 'center' },
-  title: { fontSize: 24, color: '#fff', fontWeight: 'bold' },
+
+  top: {
+    flex: 0.5,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+
+  title: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: 'bold'
+  },
+
+  image: {
+    width: 180,
+    height: 180,
+    resizeMode: 'contain',
+    marginTop: 15
+  },
+
   form: {
     flex: 1,
     backgroundColor: '#eee',
@@ -97,6 +122,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30
   },
+
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -105,13 +131,28 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     paddingHorizontal: 10
   },
-  icon: { marginRight: 10 },
-  input: { flex: 1, paddingVertical: 15, color: '#000' },
+
+  icon: {
+    marginRight: 10
+  },
+
+  input: {
+    flex: 1,
+    paddingVertical: 15,
+    color: '#000'
+  },
+
   button: {
     backgroundColor: '#5A35F0',
     padding: 15,
     borderRadius: 10,
     marginTop: 20
   },
-  btnText: { color: '#fff', textAlign: 'center', fontWeight: 'bold' }
+
+  btnText: {
+    color: '#fff',
+    textAlign: 'center',
+    fontWeight: 'bold',
+    fontSize: 16
+  }
 });
