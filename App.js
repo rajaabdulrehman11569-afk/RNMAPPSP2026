@@ -18,6 +18,7 @@ export default function App() {
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Signup" component={SignupScreen} />
         <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        <Stack.Screen name="LogIn" component={LoginScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
