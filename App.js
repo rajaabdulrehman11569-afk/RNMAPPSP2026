@@ -9,6 +9,7 @@ import HomeScreen from './screens/HomeScreen';
 import SignupScreen from './screens/SignupScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import LoginScreen from './screens/LoginScreen';
+import AddIncomeScreen from './screens/AddIncomeScreen';
 
 const Stack = createStackNavigator();
 
@@ -20,6 +21,7 @@ export default function App() {
         <Stack.Screen name="Signup" component={SignupScreen} />
         <Stack.Screen name="Dashboard" component={DashboardScreen} />
         <Stack.Screen name="LogIn" component={LoginScreen} />
+        <Stack.Screen name="AddIncome" component={AddIncomeScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

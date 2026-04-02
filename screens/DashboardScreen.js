@@ -189,10 +189,7 @@ fullButton: {
   justifyContent: 'center',
   elevation: 3
 },
-
-fullButtonText: {
-  color: '#5A35F0',
-  marginLeft: 8,
-  fontWeight: 'bold'
-
+fullButtonContainer: {
+  marginHorizontal: 10,
+  marginTop: 40   // 🔥 increase this value (was 20)
 }});
