@@ -44,10 +44,13 @@ export default function DashboardScreen({ navigation }) {
       <Text style={styles.quickText}>Quick Actions</Text>
 
       <View style={styles.actionsRow}>
-        <TouchableOpacity style={styles.whiteButton}>
-          <Icon name="add" size={22} color="#000" />
-          <Text style={styles.blackText}>Add Income</Text>
-        </TouchableOpacity>
+        <TouchableOpacity
+  style={styles.whiteButton}
+  onPress={() => navigation.navigate('AddIncome')}
+>
+  <Icon name="add" size={22} color="#000" />
+  <Text style={styles.blackText}>Add Income</Text>
+</TouchableOpacity>
 
         <TouchableOpacity style={styles.whiteButton}>
           <Icon name="remove" size={22} color="#000" />
