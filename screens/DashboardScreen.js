@@ -79,7 +79,7 @@ export default function DashboardScreen({ navigation }) {
   
   <TouchableOpacity
     style={styles.memberButton}
-    onPress={() => navigation.navigate('AddFamily')}
+    onPress={() => navigation.navigate('AddFamilyMember')}
   >
     <Icon name="group-add" size={22} color="#fff" />
     <Text style={styles.memberText}>Add Family Member</Text>
