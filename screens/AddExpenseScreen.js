@@ -8,12 +8,11 @@ import {
   ScrollView
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Picker } from '@react-native-picker/picker';
 
 export default function AddExpenseScreen({ navigation }) {
 
- const [category, setCategory] = useState('Grocery');
+  const [category, setCategory] = useState('Grocery');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('02/10/2026');
@@ -32,22 +31,27 @@ export default function AddExpenseScreen({ navigation }) {
       </LinearGradient>
 
       {/* CATEGORY */}
-     <View style={styles.dropdownWrapper}>
-  <Picker
-    selectedValue={category}
-    onValueChange={(itemValue) => setCategory(itemValue)}
-    style={styles.picker}
-    dropdownIconColor="black"
-  >
-    <Picker.Item label="Grocery" value="Grocery" color="black" />
-    <Picker.Item label="Electricity Bill" value="Electricity" color="black" />
-    <Picker.Item label="Gas Bill" value="Gas" color="black" />
-    <Picker.Item label="Water Bill" value="Water" color="black" />
-    <Picker.Item label="Rent" value="Rent" color="black" />
-    <Picker.Item label="Medical" value="Medical" color="black" />
-    <Picker.Item label="Others" value="Others" color="black" />
-  </Picker>
-</View>
+      <View style={styles.card}>
+        <Text style={styles.label}>Expense Category</Text>
+
+        <View style={styles.dropdownWrapper}>
+          <Picker
+            selectedValue={category}
+            onValueChange={(itemValue) => setCategory(itemValue)}
+            style={styles.picker}
+            dropdownIconColor="black"
+          >
+            <Picker.Item label="Grocery" value="Grocery" color="#000" />
+            <Picker.Item label="Electricity Bill" value="Electricity" color="#000" />
+            <Picker.Item label="Gas Bill" value="Gas" color="#000" />
+            <Picker.Item label="Water Bill" value="Water" color="#000" />
+            <Picker.Item label="Rent" value="Rent" color="#000" />
+            <Picker.Item label="Medical" value="Medical" color="#000" />
+            <Picker.Item label="Others" value="Others" color="#000" />
+          </Picker>
+        </View>
+      </View>
+
       {/* AMOUNT */}
       <View style={styles.card}>
         <Text style={styles.label}>Amount (Rs)</Text>
@@ -123,9 +127,11 @@ const styles = StyleSheet.create({
     marginTop: 5
   },
 
+  /* CARD */
   card: {
     backgroundColor: '#fff',
-    margin: 10,
+    marginHorizontal: 10,
+    marginTop: 15,   // ✅ spacing between sections
     padding: 15,
     borderRadius: 15,
     elevation: 3
@@ -135,32 +141,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 10
-  },
-
-  /* CATEGORY GRID */
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between'
-  },
-
-  categoryBtn: {
-    width: '48%',
-    backgroundColor: '#eee',
-    padding: 12,
-    borderRadius: 12,
-    marginVertical: 5,
-    alignItems: 'center'
-  },
-
-  activeCategory: {
-    backgroundColor: '#ffd6d6'
-  },
-
-  categoryText: {
-    marginTop: 5,
-    fontWeight: 'bold',
-    color: '#000'
   },
 
   /* INPUT */
@@ -174,8 +154,9 @@ const styles = StyleSheet.create({
 
   /* DROPDOWN */
   dropdownWrapper: {
-    backgroundColor: '#fff',
-    borderRadius: 10
+    backgroundColor: '#eee',
+    borderRadius: 10,
+    marginTop: 5   // ✅ moves dropdown slightly downward
   },
 
   picker: {

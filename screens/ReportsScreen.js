@@ -4,27 +4,29 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView
+  ScrollView,
+  Dimensions
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Dimensions } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
 
 const screenWidth = Dimensions.get('window').width;
-const yearlyData = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [
-    {
-      data: [20000, 45000, 30000, 50000, 40000, 60000]
-    }
-  ]
-};
 
 export default function ReportsScreen() {
 
   const [mode, setMode] = useState('Monthly');
 
-  // 🔥 Example dynamic expense data
+  // 🔥 Updated full 12 months data
+  const yearlyData = {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+             'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    datasets: [
+      {
+        data: [20000, 45000, 30000, 50000, 40000, 60000,
+               35000, 42000, 38000, 47000, 52000, 61000]
+      }
+    ]
+  };
+
   const expenses = [
     { name: 'Grocery', amount: 12000, color: '#4CAF50' },
     { name: 'Bills', amount: 8500, color: '#3F51B5' },
@@ -34,7 +36,7 @@ export default function ReportsScreen() {
   ];
 
   const totalExpense = expenses.reduce((sum, item) => sum + item.amount, 0);
-  const totalIncome = 85000; // example
+  const totalIncome = 85000;
 
   return (
     <ScrollView style={styles.container}>
@@ -43,7 +45,7 @@ export default function ReportsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>Reports</Text>
 
-        {/* TOGGLE BUTTON */}
+        {/* TOGGLE */}
         <View style={styles.toggle}>
           <TouchableOpacity
             style={[styles.toggleBtn, mode === 'Monthly' && styles.activeToggle]}
@@ -69,7 +71,6 @@ export default function ReportsScreen() {
 
       {/* SUMMARY */}
       <View style={styles.summaryRow}>
-
         <View style={[styles.summaryBox, { backgroundColor: '#4CAF50' }]}>
           <Text style={styles.summaryText}>Total Income</Text>
           <Text style={styles.summaryAmount}>Rs {totalIncome}</Text>
@@ -79,31 +80,36 @@ export default function ReportsScreen() {
           <Text style={styles.summaryText}>Total Expense</Text>
           <Text style={styles.summaryAmount}>Rs {totalExpense}</Text>
         </View>
-
       </View>
-      {mode === 'Yearly' && (
-  <View style={styles.chartContainer}>
-    <Text style={styles.sectionTitle}>Yearly Overview</Text>
 
-    <BarChart
-      data={yearlyData}
-      width={screenWidth - 20}
-      height={220}
-      yAxisLabel="Rs "
-      chartConfig={{
-        backgroundColor: '#fff',
-        backgroundGradientFrom: '#fff',
-        backgroundGradientTo: '#fff',
-        decimalPlaces: 0,
-        color: (opacity = 1) => `rgba(90, 53, 240, ${opacity})`,
-        labelColor: () => '#000'
-      }}
-      style={{
-        borderRadius: 15
-      }}
-    />
-  </View>
-)}
+      {/* YEARLY GRAPH */}
+      {mode === 'Yearly' && (
+        <View style={styles.chartContainer}>
+          <Text style={styles.sectionTitle}>Yearly Overview</Text>
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <BarChart
+              data={yearlyData}
+              width={screenWidth * 1.8}   // 🔥 FIX: full months visible
+              height={220}
+              yAxisLabel="Rs "
+              chartConfig={{
+                backgroundColor: '#fff',
+                backgroundGradientFrom: '#fff',
+                backgroundGradientTo: '#fff',
+                decimalPlaces: 0,
+                barPercentage: 0.5, // spacing fix
+                color: (opacity = 1) => `rgba(90, 53, 240, ${opacity})`,
+                labelColor: () => '#000',
+                propsForLabels: {
+                  fontSize: 10 // prevent overlap
+                }
+              }}
+              style={{ borderRadius: 15 }}
+            />
+          </ScrollView>
+        </View>
+      )}
 
       {/* BREAKDOWN */}
       <Text style={styles.sectionTitle}>Expense Breakdown</Text>
@@ -113,7 +119,6 @@ export default function ReportsScreen() {
 
         return (
           <View key={index} style={styles.item}>
-
             <View style={styles.row}>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.value}>
@@ -121,7 +126,6 @@ export default function ReportsScreen() {
               </Text>
             </View>
 
-            {/* PROGRESS BAR */}
             <View style={styles.barBg}>
               <View
                 style={[
@@ -133,7 +137,6 @@ export default function ReportsScreen() {
                 ]}
               />
             </View>
-
           </View>
         );
       })}
@@ -145,9 +148,7 @@ export default function ReportsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f2f2' },
 
-  header: {
-    padding: 20
-  },
+  header: { padding: 20 },
 
   title: {
     fontSize: 22,
@@ -243,11 +244,12 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 5
   },
+
   chartContainer: {
-  margin: 10,
-  backgroundColor: '#fff',
-  padding: 10,
-  borderRadius: 15,
-  elevation: 3
-},
+    margin: 10,
+    backgroundColor: '#fff',
+    padding: 10,
+    borderRadius: 15,
+    elevation: 3
+  }
 });
