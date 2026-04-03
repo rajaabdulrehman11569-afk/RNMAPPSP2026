@@ -13,7 +13,7 @@ import { Picker } from '@react-native-picker/picker';
 
 export default function AddExpenseScreen({ navigation }) {
 
-  const [category, setCategory] = useState('Grocery');
+ const [category, setCategory] = useState('Grocery');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('02/10/2026');
@@ -32,33 +32,22 @@ export default function AddExpenseScreen({ navigation }) {
       </LinearGradient>
 
       {/* CATEGORY */}
-      <View style={styles.card}>
-        <Text style={styles.label}>Expense Category</Text>
-
-        <View style={styles.grid}>
-          {[
-            { name: 'Grocery', icon: 'shopping-cart' },
-            { name: 'Electricity Bill', icon: 'bolt' },
-            { name: 'Gas Bill', icon: 'local-fire-department' },
-            { name: 'Water Bill', icon: 'water-drop' },
-            { name: 'Rent', icon: 'home' },
-            { name: 'Medical', icon: 'favorite' }
-          ].map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[
-                styles.categoryBtn,
-                category === item.name && styles.activeCategory
-              ]}
-              onPress={() => setCategory(item.name)}
-            >
-              <Icon name={item.icon} size={20} color="#000" />
-              <Text style={styles.categoryText}>{item.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
+     <View style={styles.dropdownWrapper}>
+  <Picker
+    selectedValue={category}
+    onValueChange={(itemValue) => setCategory(itemValue)}
+    style={styles.picker}
+    dropdownIconColor="black"
+  >
+    <Picker.Item label="Grocery" value="Grocery" color="black" />
+    <Picker.Item label="Electricity Bill" value="Electricity" color="black" />
+    <Picker.Item label="Gas Bill" value="Gas" color="black" />
+    <Picker.Item label="Water Bill" value="Water" color="black" />
+    <Picker.Item label="Rent" value="Rent" color="black" />
+    <Picker.Item label="Medical" value="Medical" color="black" />
+    <Picker.Item label="Others" value="Others" color="black" />
+  </Picker>
+</View>
       {/* AMOUNT */}
       <View style={styles.card}>
         <Text style={styles.label}>Amount (Rs)</Text>
