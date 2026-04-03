@@ -52,10 +52,20 @@ export default function DashboardScreen({ navigation }) {
   <Text style={styles.blackText}>Add Income</Text>
 </TouchableOpacity>
 
-        <TouchableOpacity style={styles.whiteButton}>
-          <Icon name="remove" size={22} color="#000" />
-          <Text style={styles.blackText}>Add Expense</Text>
-        </TouchableOpacity>
+        <TouchableOpacity
+  style={styles.whiteButton}
+  onPress={() => navigation.navigate('AddExpense')}
+>
+  <Icon name="remove" size={22} color="#000" />
+  <Text style={styles.blackText}>Add Expense</Text>
+</TouchableOpacity>
+<TouchableOpacity
+  style={styles.whiteButton}
+  onPress={() => navigation.navigate('AddFamily')}
+>
+  <Icon name="group-add" size={22} color="#000" />
+  <Text style={styles.blackText}>Add Member</Text>
+</TouchableOpacity>
       </View>
 
       <View style={styles.actionsRow}>
