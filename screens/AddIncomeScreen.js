@@ -33,17 +33,19 @@ export default function AddIncomeScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.label}>Income Source</Text>
 
-        <View style={styles.dropdown}>
-          <Picker
-            selectedValue={incomeSource}
-            onValueChange={(itemValue) => setIncomeSource(itemValue)}
-          >
-            <Picker.Item label="Salary" value="Salary" />
-            <Picker.Item label="Freelance" value="Freelance" />
-            <Picker.Item label="Gift" value="Gift" />
-            <Picker.Item label="Other" value="Other" />
-          </Picker>
-        </View>
+        <View style={styles.dropdownWrapper}>
+  <Picker
+    selectedValue={incomeSource}
+    onValueChange={(itemValue) => setIncomeSource(itemValue)}
+    style={styles.picker}
+    dropdownIconColor="black" // ✅ Android only
+  >
+    <Picker.Item label="Salary" value="Salary" color="grey" />
+    <Picker.Item label="Freelance" value="Freelance" color="black" />
+    <Picker.Item label="Gift" value="Gift" color="black" />
+    <Picker.Item label="Other" value="Other" color="black" />
+  </Picker>
+</View>
       </View>
 
       {/* AMOUNT */}
@@ -136,13 +138,13 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: '#eee',
+    backgroundColor: 'grey',
     padding: 12,
     borderRadius: 10
   },
 
   dropdown: {
-    backgroundColor: '#eee',
+    backgroundColor: 'grey',
     borderRadius: 10
   },
 
@@ -158,5 +160,13 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16
-  }
+  },
+  picker: {
+  color: '#000',          // ✅ force black text
+  width: '100%'
+},
+dropdownWrapper: {
+  backgroundColor: '#fff', // ❗ must be white (not grey)
+  borderRadius: 10
+}
 });
