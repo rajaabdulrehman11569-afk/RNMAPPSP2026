@@ -45,9 +45,9 @@ export default function Dashboard({ navigation }) {
           {actionCard("Add expense", "add", () => navigation.navigate('AddExpense'))}
           {actionCard("Income List", "trending-up", () => navigation.navigate('IncomeList'))}
           {actionCard("Expense List", "trending-down", () => navigation.navigate('ExpenseList'))}
-          {actionCard("Add Family", "people", () => navigation.navigate('AddMember'))}
+          {actionCard("Add Family", "people", () => navigation.navigate('AddFamilyMember'))}
           {actionCard("View Reports", "description", () =>
-            navigation.navigate('ViewReports')
+            navigation.navigate('Reports')
           )}
 
         </View>

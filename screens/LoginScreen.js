@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ImageBackground, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
@@ -7,6 +7,56 @@ export default function LoginScreen({ navigation }) {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  // 🔥 LOGIN API FUNCTION (NEW)
+  const handleLogin = async () => {
+  if (!email || !password) {
+    Alert.alert("Error", "Please enter email and password");
+    return;
+  }
+
+  try {
+    const response = await fetch("http://192.168.1.43:5007/api/Users/GetUsers", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: email,
+        password: password
+      })
+    });
+
+    console.log("Status:", response.status);
+
+    // 🔴 SUCCESS (backend returns user object)
+    if (response.status === 200) {
+      const user = await response.json();   // 👈 backend se data
+
+      console.log("User Data:", user);
+
+      Alert.alert("Success", `Welcome ${user.name} ✅`);
+
+      // 👉 Dashboard navigation with user
+      navigation.navigate('Dashboard', { user });
+
+    } 
+    // 🔴 WRONG LOGIN
+    else if (response.status === 401) {
+      const msg = await response.text();
+      Alert.alert("Error", msg);
+    } 
+    // 🔴 OTHER ERROR
+    else {
+      const msg = await response.text();
+      Alert.alert("Error", msg || "Something went wrong");
+    }
+
+  } catch (error) {
+    console.log("LOGIN ERROR:", error);
+    Alert.alert("Error", "API not reachable ❌");
+  }
+};
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
@@ -22,7 +72,6 @@ export default function LoginScreen({ navigation }) {
             colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
             style={styles.overlay}
           >
-            {/* <Text style={styles.title}>Home Budgeting</Text> */}
           </LinearGradient>
         </ImageBackground>
       </View>
@@ -59,7 +108,7 @@ export default function LoginScreen({ navigation }) {
         {/* Login Button */}
         <TouchableOpacity
           style={styles.button}
-          onPress={() => navigation.navigate('Dashboard')}
+          onPress={handleLogin}   // 🔥 ONLY CHANGE HERE
         >
           <Text style={styles.btnText}>Login</Text>
         </TouchableOpacity>
@@ -76,7 +125,6 @@ export default function LoginScreen({ navigation }) {
     </ScrollView>
   );
 }
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
 
@@ -156,7 +204,7 @@ const styles = StyleSheet.create({
   },
 
   signupLink: {
-    color: '#5A35F0',
+    color: 'green',
     fontSize: 14,
     fontWeight: 'bold'
   }

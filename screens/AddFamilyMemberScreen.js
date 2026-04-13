@@ -26,7 +26,7 @@ export default function AddFamilyMemberScreen({ navigation }) {
         </TouchableOpacity>
 
         <Text style={styles.title}>Add Family Member</Text>
-        <Text style={styles.subtitle}>Add new member details</Text>
+        {/* <Text style={styles.subtitle}>Add new member details</Text> */}
       </LinearGradient>
 
       {/* FORM */}
@@ -57,7 +57,7 @@ export default function AddFamilyMemberScreen({ navigation }) {
         </View>
 
         {/* PHONE */}
-        <View style={styles.inputContainer}>
+        {/* <View style={styles.inputContainer}>
           <Icon name="phone" size={20} color="#666" />
           <TextInput
             placeholder="Phone"
@@ -67,7 +67,7 @@ export default function AddFamilyMemberScreen({ navigation }) {
             value={phone}
             onChangeText={setPhone}
           />
-        </View>
+        </View> */}
 
       </View>
 

@@ -27,7 +27,7 @@ export default function AddExpenseScreen({ navigation }) {
         </TouchableOpacity>
 
         <Text style={styles.title}>Add Expense</Text>
-        <Text style={styles.subtitle}>Record new expense</Text>
+        {/* <Text style={styles.subtitle}>Record new expense</Text> */}
       </LinearGradient>
 
       {/* CATEGORY */}

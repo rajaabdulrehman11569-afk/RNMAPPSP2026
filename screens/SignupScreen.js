@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ImageBackground } from 'react-native';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  TextInput, 
+  TouchableOpacity, 
+  ScrollView, 
+  ImageBackground,
+  Alert 
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
@@ -9,10 +18,56 @@ export default function SignupScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
+  const handleSignup = async () => {
+    if (!name || !email || !password || !phone) {
+      Alert.alert("Error", "Please fill all fields");
+      return;
+    }
+
+    try {
+      console.log("Calling API...");
+
+      const response = await fetch("http:// 10.171.149.23:5007/api/Users/AddUser", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          password: password,
+          phone: phone
+        })
+      });
+
+      console.log("Status:", response.status);
+
+      const result = await response.text();
+      console.log("Response:", result);
+
+      if (response.ok) {
+        Alert.alert("Success", "User Registered Successfully ✅");
+
+        // Clear fields
+        setName('');
+        setEmail('');
+        setPassword('');
+        setPhone('');
+
+        navigation.navigate("LogIn");
+      } else {
+        Alert.alert("Error", result || "Signup failed");
+      }
+
+    } catch (error) {
+      console.log("API ERROR:", error);
+      Alert.alert("Error", "API not reachable ❌");
+    }
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
       
-      {/* 🔥 TOP IMAGE */}
       <View style={styles.top}>
         <ImageBackground
           source={require('../assets/budget.png1.png')}
@@ -22,16 +77,12 @@ export default function SignupScreen({ navigation }) {
           <LinearGradient 
             colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
             style={styles.overlay}
-          >
-            {/* <Text style={styles.title}>Home Budgeting</Text> */}
-          </LinearGradient>
+          />
         </ImageBackground>
       </View>
 
-      {/* 🔥 FORM */}
       <View style={styles.form}>
 
-        {/* Name */}
         <View style={styles.inputContainer}>
           <Icon name="person" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -43,7 +94,6 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Password */}
         <View style={styles.inputContainer}>
           <Icon name="lock" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -56,7 +106,6 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Email */}
         <View style={styles.inputContainer}>
           <Icon name="email" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -69,7 +118,6 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Phone */}
         <View style={styles.inputContainer}>
           <Icon name="phone" size={20} color="#666" style={styles.icon} />
           <TextInput
@@ -82,15 +130,13 @@ export default function SignupScreen({ navigation }) {
           />
         </View>
 
-        {/* Button */}
         <TouchableOpacity
           style={styles.button}
-          onPress={() => navigation.navigate('Dashboard')}
+          onPress={handleSignup}
         >
           <Text style={styles.btnText}>Sign Up</Text>
         </TouchableOpacity>
 
-        {/* Login Link */}
         <View style={styles.loginContainer}>
           <Text style={styles.loginText}>Already have an account? </Text>
           <TouchableOpacity onPress={() => navigation.navigate('LogIn')}>
@@ -106,14 +152,9 @@ export default function SignupScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
 
-  top: {
-    height: 300
-  },
+  top: { height: 300 },
 
-  image: {
-    width: '100%',
-    height: '100%'
-  },
+  image: { width: '100%', height: '100%' },
 
   overlay: {
     flex: 1,
@@ -122,18 +163,11 @@ const styles = StyleSheet.create({
     paddingTop: 20
   },
 
-  title: {
-    fontSize: 26,
-    color: '#fff',
-    fontWeight: 'bold'
-  },
-
-  // 🔥 FIXED (NO OVERLAP)
   form: {
     flex: 1,
     backgroundColor: '#fff',
     padding: 20,
-    marginTop: 10 // ✅ ab gap hai, image cut nahi hogi
+    marginTop: 10
   },
 
   inputContainer: {
@@ -145,9 +179,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10
   },
 
-  icon: {
-    marginRight: 10
-  },
+  icon: { marginRight: 10 },
 
   input: {
     flex: 1,
@@ -181,7 +213,7 @@ const styles = StyleSheet.create({
   },
 
   loginLink: {
-    color: '#5A35F0',
+    color: 'green',
     fontSize: 14,
     fontWeight: 'bold'
   }

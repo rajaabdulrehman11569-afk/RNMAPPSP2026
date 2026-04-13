@@ -55,9 +55,9 @@ export default function ExpensesListScreen({ navigation }) {
         </TouchableOpacity>
 
         <Text style={styles.title}>Expenses</Text>
-        <Text style={styles.subtitle}>
+        {/* <Text style={styles.subtitle}>
           {expenseData.length} total expenses
-        </Text>
+        </Text> */}
       </LinearGradient>
 
       {/* LIST */}

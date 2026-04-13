@@ -43,9 +43,9 @@ export default function IncomeListScreen({ navigation }) {
         </TouchableOpacity>
 
         <Text style={styles.title}>Income</Text>
-        <Text style={styles.subtitle}>
+        {/* <Text style={styles.subtitle}>
           {incomeData.length} total income records
-        </Text>
+        </Text> */}
       </LinearGradient>
 
       {/* LIST */}

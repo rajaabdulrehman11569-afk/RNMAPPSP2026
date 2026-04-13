@@ -8,6 +8,7 @@ import {
   Dimensions
 } from 'react-native';
 import { BarChart } from 'react-native-chart-kit';
+import DropDownPicker from 'react-native-dropdown-picker';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -15,7 +16,23 @@ export default function ReportsScreen() {
 
   const [mode, setMode] = useState('Monthly');
 
-  // 🔥 Updated full 12 months data
+  const [open, setOpen] = useState(false);
+  const [monthValue, setMonthValue] = useState('March 2026');
+  const [items, setItems] = useState([
+    { label: 'January 2026', value: 'January 2026' },
+    { label: 'February 2026', value: 'February 2026' },
+    { label: 'March 2026', value: 'March 2026' },
+    { label: 'April 2026', value: 'April 2026' },
+    { label: 'May 2026', value: 'May 2026' },
+    { label: 'June 2026', value: 'June 2026' },
+    { label: 'July 2026', value: 'July 2026' },
+    { label: 'August 2026', value: 'August 2026' },
+    { label: 'September 2026', value: 'September 2026' },
+    { label: 'October 2026', value: 'October 2026' },
+    { label: 'November 2026', value: 'November 2026' },
+    { label: 'December 2026', value: 'December 2026' },
+  ]);
+
   const yearlyData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
              'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -39,7 +56,7 @@ export default function ReportsScreen() {
   const totalIncome = 85000;
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} nestedScrollEnabled={true}>
 
       {/* HEADER */}
       <View style={styles.header}>
@@ -66,7 +83,24 @@ export default function ReportsScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.month}>March 2026 ▼</Text>
+        {/* DROPDOWN */}
+        <View style={{ marginTop: 15, zIndex: 1000, elevation: 1000 }}>
+          <DropDownPicker
+            open={open}
+            value={monthValue}
+            items={items}
+            setOpen={setOpen}
+            setValue={setMonthValue}
+            setItems={setItems}
+            searchable={true}
+            listMode="SCROLLVIEW"
+            maxHeight={300}
+            placeholder="Select Month"
+            style={styles.dropdown}
+            dropDownContainerStyle={styles.dropdownContainer}
+          />
+        </View>
+
       </View>
 
       {/* SUMMARY */}
@@ -90,7 +124,7 @@ export default function ReportsScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <BarChart
               data={yearlyData}
-              width={screenWidth * 1.8}   // 🔥 FIX: full months visible
+              width={screenWidth * 1.8}
               height={220}
               yAxisLabel="Rs "
               chartConfig={{
@@ -98,12 +132,10 @@ export default function ReportsScreen() {
                 backgroundGradientFrom: '#fff',
                 backgroundGradientTo: '#fff',
                 decimalPlaces: 0,
-                barPercentage: 0.5, // spacing fix
+                barPercentage: 0.5,
                 color: (opacity = 1) => `rgba(90, 53, 240, ${opacity})`,
                 labelColor: () => '#000',
-                propsForLabels: {
-                  fontSize: 10 // prevent overlap
-                }
+                propsForLabels: { fontSize: 10 }
               }}
               style={{ borderRadius: 15 }}
             />
@@ -111,35 +143,39 @@ export default function ReportsScreen() {
         </View>
       )}
 
-      {/* BREAKDOWN */}
-      <Text style={styles.sectionTitle}>Expense Breakdown</Text>
+      {/* 🔥 BREAKDOWN ONLY IN MONTHLY */}
+      {mode === 'Monthly' && (
+        <>
+          <Text style={styles.sectionTitle}>Expense Breakdown</Text>
 
-      {expenses.map((item, index) => {
-        const percentage = ((item.amount / totalExpense) * 100).toFixed(0);
+          {expenses.map((item, index) => {
+            const percentage = ((item.amount / totalExpense) * 100).toFixed(0);
 
-        return (
-          <View key={index} style={styles.item}>
-            <View style={styles.row}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.value}>
-                Rs {item.amount}   {percentage}%
-              </Text>
-            </View>
+            return (
+              <View key={index} style={styles.item}>
+                <View style={styles.row}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.value}>
+                    Rs {item.amount}   {percentage}%
+                  </Text>
+                </View>
 
-            <View style={styles.barBg}>
-              <View
-                style={[
-                  styles.barFill,
-                  {
-                    width: `${percentage}%`,
-                    backgroundColor: item.color
-                  }
-                ]}
-              />
-            </View>
-          </View>
-        );
-      })}
+                <View style={styles.barBg}>
+                  <View
+                    style={[
+                      styles.barFill,
+                      {
+                        width: `${percentage}%`,
+                        backgroundColor: item.color
+                      }
+                    ]}
+                  />
+                </View>
+              </View>
+            );
+          })}
+        </>
+      )}
 
     </ScrollView>
   );
@@ -148,12 +184,9 @@ export default function ReportsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f2f2' },
 
-  header: { padding: 20 },
+  header: { padding: 20, zIndex: 1000 },
 
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold'
-  },
+  title: { fontSize: 22, fontWeight: 'bold' },
 
   toggle: {
     flexDirection: 'row',
@@ -169,22 +202,20 @@ const styles = StyleSheet.create({
     borderRadius: 20
   },
 
-  activeToggle: {
-    backgroundColor: '#5A35F0'
+  activeToggle: { backgroundColor: '#5A35F0' },
+
+  activeText: { color: '#fff', fontWeight: 'bold' },
+
+  inactiveText: { color: '#000' },
+
+  dropdown: {
+    borderColor: '#ddd',
+    borderRadius: 10
   },
 
-  activeText: {
-    color: '#fff',
-    fontWeight: 'bold'
-  },
-
-  inactiveText: {
-    color: '#000'
-  },
-
-  month: {
-    marginTop: 15,
-    fontWeight: 'bold'
+  dropdownContainer: {
+    borderColor: '#ddd',
+    elevation: 1000
   },
 
   summaryRow: {
@@ -199,9 +230,7 @@ const styles = StyleSheet.create({
     borderRadius: 15
   },
 
-  summaryText: {
-    color: '#fff'
-  },
+  summaryText: { color: '#fff' },
 
   summaryAmount: {
     color: '#fff',
@@ -225,13 +254,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
 
-  name: {
-    fontWeight: 'bold'
-  },
+  name: { fontWeight: 'bold' },
 
-  value: {
-    color: '#555'
-  },
+  value: { color: '#555' },
 
   barBg: {
     height: 6,
