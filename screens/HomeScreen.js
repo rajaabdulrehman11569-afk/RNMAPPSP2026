@@ -1,20 +1,28 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ImageBackground, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       
-      <LinearGradient colors={['#3A4DFF', '#1E2ABF']} style={styles.top}>
-        <Text style={styles.title}>Home Budgeting</Text>
-
-        <Image
+      {/* 🔥 TOP SECTION WITH FULL IMAGE */}
+      <View style={styles.top}>
+        <ImageBackground
           source={require('../assests/budget.png')} // ✅ fixed path
           style={styles.image}
-        />
-      </LinearGradient>
+          resizeMode="cover"
+        >
+          <LinearGradient 
+            colors={['rgba(58,77,255,0.7)', 'rgba(30,42,191,0.9)']} 
+            style={styles.overlay}
+          >
+            <Text style={styles.title}>Home Budgeting</Text>
+          </LinearGradient>
+        </ImageBackground>
+      </View>
 
+      {/* 🔥 BOTTOM CURVED BOX */}
       <View style={styles.bottom}>
         <Text style={styles.subtitle}>
           Best way to manage your money......
@@ -42,33 +50,39 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 
+  // 🔥 FULL IMAGE AREA
   top: { 
-    flex: 1, 
-    alignItems: 'center', 
-    justifyContent: 'center' 
+    flex: 1.2 
+  },
+
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+
+  overlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   title: { 
-    fontSize: 26, 
+    fontSize: 28, 
     color: '#fff', 
     fontWeight: 'bold' 
   },
 
-  // ✅ UPDATED IMAGE STYLE (full responsive size)
-  image: { 
-    width: '100%', 
-    height: '70%', 
-    resizeMode: 'contain', // use 'cover' if you want full fill
-    marginTop: 20 
-  },
-
+  // 🔥 CURVED WHITE BOX
   bottom: {
     flex: 1,
-    backgroundColor: '#eee',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 40,   // ✅ more curve
+    borderTopRightRadius: 40,  // ✅ more curve
     padding: 20,
-    justifyContent: 'center'
+    justifyContent: 'center',
+
+    // 🔥 overlap effect (modern UI)
+    marginTop: -40
   },
 
   subtitle: { 
