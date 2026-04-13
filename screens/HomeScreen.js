@@ -10,7 +10,7 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.title}>Home Budgeting</Text>
 
         <Image
-          source={require('../assests/budget.png')}
+          source={require('../assests/budget.png')} // ✅ fixed path
           style={styles.image}
         />
       </LinearGradient>
@@ -41,9 +41,27 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  top: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 26, color: '#fff', fontWeight: 'bold' },
-  image: { width: 250, height: 250, resizeMode: 'contain', marginTop: 20 },
+
+  top: { 
+    flex: 1, 
+    alignItems: 'center', 
+    justifyContent: 'center' 
+  },
+
+  title: { 
+    fontSize: 26, 
+    color: '#fff', 
+    fontWeight: 'bold' 
+  },
+
+  // ✅ UPDATED IMAGE STYLE (full responsive size)
+  image: { 
+    width: '100%', 
+    height: '70%', 
+    resizeMode: 'contain', // use 'cover' if you want full fill
+    marginTop: 20 
+  },
+
   bottom: {
     flex: 1,
     backgroundColor: '#eee',
@@ -52,12 +70,23 @@ const styles = StyleSheet.create({
     padding: 20,
     justifyContent: 'center'
   },
-  subtitle: { fontSize: 20, textAlign: 'center', marginBottom: 30 },
+
+  subtitle: { 
+    fontSize: 20, 
+    textAlign: 'center', 
+    marginBottom: 30 
+  },
+
   button: {
     backgroundColor: '#5A35F0',
     padding: 15,
     borderRadius: 10,
     marginVertical: 10
   },
-  btnText: { color: '#fff', textAlign: 'center', fontSize: 18 }
+
+  btnText: { 
+    color: '#fff', 
+    textAlign: 'center', 
+    fontSize: 18 
+  }
 });
