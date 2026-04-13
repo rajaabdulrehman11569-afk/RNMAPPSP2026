@@ -1,232 +1,187 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions
+} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-export default function DashboardScreen({ navigation }) {
-  return (
-    <ScrollView style={styles.container}>
+const screenHeight = Dimensions.get('window').height;
 
-      {/* HEADER */}
-      <LinearGradient colors={['#3A4DFF', '#1E2ABF']} style={styles.header}>
+export default function Dashboard({ navigation }) {
+  return (
+    <View style={styles.container}>
+
+      {/* 🔥 HEADER */}
+      <View style={styles.header}>
         
-        <View style={styles.headerTop}>
-          <Text style={styles.welcome}>Welcome</Text>
-          <Icon name="person" size={28} color="#fff" />
-        </View>
+        <Text style={styles.welcomeText}>
+          Welcome{'\n'}
+        </Text>
 
         <View style={styles.balanceContainer}>
-          <Text style={styles.balance}>Rs 55,000</Text>
-          <Text style={styles.subText}>Current Balance</Text>
+          <Text style={styles.balanceLabel}>Remaining balance</Text>
+          <Text style={styles.balanceAmount}>Rs 55,000</Text>
+          <Text style={styles.balanceMonth}>for January 2026</Text>
         </View>
 
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryBox}>
-            <Icon name="arrow-upward" size={20} style={styles.greenArrow}/>
-            <Text style={styles.summaryText}>Monthly Income</Text>
-            <Text style={styles.summaryAmount}>Rs 75,000</Text>
-          </View>
-
-          <View style={styles.summaryBox}>
-            <Icon name="arrow-downward" size={20} style={styles.redArrow}/>
-            <Text style={styles.summaryText}>Monthly Expense</Text>
-            <Text style={styles.summaryAmount}>Rs 20,000</Text>
-          </View>
+        <View style={styles.row}>
+          {miniCard("Monthly income", "Rs 75,000", "trending-up", "green")}
+          {miniCard("Monthly expense", "Rs 20,000", "trending-down", "red")}
         </View>
-      </LinearGradient>
 
-      {/* QUICK ACTIONS */}
-      <Text style={styles.quickText}>Quick Actions</Text>
-
-      {/* ROW 1 */}
-      <View style={styles.actionsRow}>
-        <TouchableOpacity
-          style={styles.whiteButton}
-          onPress={() => navigation.navigate('AddIncome')}
-        >
-          <Icon name="add" size={22} color="#000" />
-          <Text style={styles.blackText}>Add Income</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.whiteButton}
-          onPress={() => navigation.navigate('AddExpense')}
-        >
-          <Icon name="remove" size={22} color="#000" />
-          <Text style={styles.blackText}>Add Expense</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* ROW 2 */}
-      <View style={styles.actionsRow}>
-        <TouchableOpacity
-          style={styles.whiteButton}
-          onPress={() => navigation.navigate('IncomeList')}
-        >
-          <Icon name="list" size={22} color="#000" />
-          <Text style={styles.blackText}>Income List</Text>
-        </TouchableOpacity>
+      {/* 🔥 BODY */}
+      <ScrollView style={styles.body}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
 
-        <TouchableOpacity
-          style={styles.whiteButton}
-          onPress={() => navigation.navigate('ExpenseList')}
-        >
-          <Icon name="list-alt" size={22} color="#000" />
-          <Text style={styles.blackText}>Expense List</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={{ alignItems: 'center', marginTop: 25 }}>
-  
-  <TouchableOpacity
-    style={styles.memberButton}
-    onPress={() => navigation.navigate('AddFamilyMember')}
-  >
-    <Icon name="group-add" size={22} color="#fff" />
-    <Text style={styles.memberText}>Add Family Member</Text>
-  </TouchableOpacity>
-</View>
+        <View style={styles.grid}>
 
-      {/* VIEW REPORTS (FULL WIDTH CENTER) */}
-      <View style={styles.fullButtonContainer}>
-        <TouchableOpacity
-          style={styles.fullButton}
-          onPress={() => navigation.navigate('Reports')}
-        >
-          <Icon name="show-chart" size={22} color="#5A35F0" />
-          <Text style={styles.fullButtonText}>View Reports</Text>
-        </TouchableOpacity>
-      </View>
+          {actionCard("Add income", "add", () => navigation.navigate('AddIncome'))}
+          {actionCard("Add expense", "add", () => navigation.navigate('AddExpense'))}
+          {actionCard("Income List", "trending-up", () => navigation.navigate('IncomeList'))}
+          {actionCard("Expense List", "trending-down", () => navigation.navigate('ExpenseList'))}
+          {actionCard("Add Family", "people", () => navigation.navigate('AddMember'))}
+          {actionCard("View Reports", "description", () =>
+            navigation.navigate('ViewReports')
+          )}
 
-    </ScrollView>
+        </View>
+
+      </ScrollView>
+
+    </View>
   );
 }
 
+/* 🔥 COMPONENTS */
+
+const miniCard = (title, amount, icon, color) => (
+  <View style={styles.miniCard}>
+    <View style={[
+      styles.iconCircle,
+      { backgroundColor: color === 'green' ? '#d4f8d4' : '#ffd6d6' }
+    ]}>
+      <Icon name={icon} size={14} color="#000" />
+    </View>
+    <Text style={styles.miniTitle}>{title}</Text>
+    <Text style={styles.miniAmount}>{amount}</Text>
+  </View>
+);
+
+const actionCard = (title, icon, onPress) => (
+  <TouchableOpacity style={styles.card} onPress={onPress}>
+    <Icon name={icon} size={26} color="#000" />
+    <Text style={styles.cardText}>{title}</Text>
+  </TouchableOpacity>
+);
+
+/* 🔥 STYLES */
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f2f2' },
+  container: { flex: 1, backgroundColor: '#fff' },
 
   header: {
-    padding: 20,
-    paddingBottom: 40,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30
+    height: screenHeight * 0.38,
+    backgroundColor: '#3D79FD',
+    padding: 25,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    justifyContent: 'space-between'
   },
 
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-
-  welcome: {
+  welcomeText: {
     color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold'
+    fontSize: 18
   },
 
   balanceContainer: {
-    alignItems: 'center',
-    marginTop: 20
+    alignItems: 'center'
   },
 
-  balance: {
+  balanceLabel: {
+    color: '#ddd',
+    fontSize: 13
+  },
+
+  balanceAmount: {
     color: '#fff',
     fontSize: 30,
     fontWeight: 'bold'
   },
 
-  subText: {
-    color: '#fff',
-    fontSize: 16,
-    marginTop: 5
+  balanceMonth: {
+    color: '#ddd',
+    fontSize: 11
   },
 
-  summaryRow: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 25
+    justifyContent: 'space-between'
   },
 
-  summaryBox: {
-    backgroundColor: '#ffffff20',
-    padding: 15,
-    borderRadius: 15,
-    width: '48%',
+  miniCard: {
+    width: 140,
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 10,
+    elevation: 3
+  },
+
+  iconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
     alignItems: 'center'
   },
 
-  greenArrow: { color: 'green' },
-  redArrow: { color: 'red' },
+  miniTitle: {
+    fontSize: 10,
+    color: '#777',
+    marginTop: 5
+  },
 
-  summaryText: { color: '#fff', marginTop: 5 },
-  summaryAmount: { color: '#fff', fontWeight: 'bold', marginTop: 5 },
+  miniAmount: {
+    fontSize: 12,
+    fontWeight: 'bold'
+  },
 
-  quickText: {
+  body: {
+    flex: 1,
+    padding: 20
+  },
+
+  sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 20,
-    marginLeft: 15
+    fontWeight: 'bold'
   },
 
-  actionsRow: {
+  grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginHorizontal: 10,
-    marginTop: 15
+    marginTop: 10
   },
 
-  whiteButton: {
+  card: {
+    width: '48%',
+    height: 100,
     backgroundColor: '#fff',
-    flex: 0.48,
-    padding: 15,
-    borderRadius: 15,
-    alignItems: 'center',
-    elevation: 3
-  },
-
-  blackText: {
-    color: '#000',
-    marginTop: 5,
-    fontWeight: 'bold'
-  },
-
-  fullButtonContainer: {
-    marginHorizontal: 10,
-    marginTop: 30
-  },
-
-  fullButton: {
-    backgroundColor: '#fff',
-    padding: 15,
-    borderRadius: 15,
-    alignItems: 'center',
-    flexDirection: 'row',
+    borderRadius: 20,
     justifyContent: 'center',
-    elevation: 3
-  },
-
-  fullButtonText: {
-    color: '#5A35F0',
-    marginLeft: 10,
-    fontWeight: 'bold'
-  },
-
-  memberContainer: {
     alignItems: 'center',
-    marginTop: 25,
-    marginBottom: 30
+    marginBottom: 12,
+    elevation: 2
   },
-  memberButton: {
-  flexDirection: 'row',
-  backgroundColor: '#5A35F0',
-  paddingVertical: 15,
-  paddingHorizontal: 30,
-  borderRadius: 25,
-  alignItems: 'center'
-},
 
-memberText: {
-  color: '#fff',
-  marginLeft: 10,
-  fontWeight: 'bold'
-}
+  cardText: {
+    marginTop: 5,
+    fontSize: 12,
+    fontWeight: 'bold'
+  }
 });

@@ -5,16 +5,24 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ScrollView
+  ScrollView,
+  Platform
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 export default function AddIncomeScreen({ navigation }) {
 
   const [incomeSource, setIncomeSource] = useState('Salary');
   const [person, setPerson] = useState('Select Person');
-  const [date, setDate] = useState('02/10/2026');
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const onChangeDate = (event, selectedDate) => {
+    setShowDatePicker(false);
+    if (selectedDate) setDate(selectedDate);
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -33,19 +41,17 @@ export default function AddIncomeScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.label}>Income Source</Text>
 
-        <View style={styles.dropdownWrapper}>
-  <Picker
-    selectedValue={incomeSource}
-    onValueChange={(itemValue) => setIncomeSource(itemValue)}
-    style={styles.picker}
-    dropdownIconColor="black" // ✅ Android only
-  >
-    <Picker.Item label="Salary" value="Salary" color="grey" />
-    <Picker.Item label="Freelance" value="Freelance" color="black" />
-    <Picker.Item label="Gift" value="Gift" color="black" />
-    <Picker.Item label="Other" value="Other" color="black" />
-  </Picker>
-</View>
+        <View style={styles.inputBox}>
+          <Picker
+            selectedValue={incomeSource}
+            onValueChange={(itemValue) => setIncomeSource(itemValue)}
+          >
+            <Picker.Item label="Salary" value="Salary" />
+            <Picker.Item label="Freelance" value="Freelance" />
+            <Picker.Item label="Gift" value="Gift" />
+            <Picker.Item label="Other" value="Other" />
+          </Picker>
+        </View>
       </View>
 
       {/* AMOUNT */}
@@ -54,7 +60,7 @@ export default function AddIncomeScreen({ navigation }) {
         <TextInput
           placeholder="Rs 0.00"
           keyboardType="numeric"
-          style={styles.input}
+          style={styles.inputBoxText}
         />
       </View>
 
@@ -62,12 +68,12 @@ export default function AddIncomeScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.label}>Person Name</Text>
 
-        <View style={styles.dropdown}>
+        <View style={styles.inputBox}>
           <Picker
             selectedValue={person}
             onValueChange={(itemValue) => setPerson(itemValue)}
           >
-            <Picker.Item label="Select Person" value="" />
+            <Picker.Item label="Select Person" value="Select Person" />
             <Picker.Item label="Ali" value="Ali" />
             <Picker.Item label="Ahmed" value="Ahmed" />
             <Picker.Item label="Usman" value="Usman" />
@@ -75,20 +81,27 @@ export default function AddIncomeScreen({ navigation }) {
         </View>
       </View>
 
-      {/* DATE */}
+      {/* DATE (CALENDAR) */}
       <View style={styles.card}>
         <Text style={styles.label}>Date</Text>
 
-        <View style={styles.dropdown}>
-          <Picker
-            selectedValue={date}
-            onValueChange={(itemValue) => setDate(itemValue)}
-          >
-            <Picker.Item label="02/10/2026" value="02/10/2026" />
-            <Picker.Item label="03/10/2026" value="03/10/2026" />
-            <Picker.Item label="04/10/2026" value="04/10/2026" />
-          </Picker>
-        </View>
+        <TouchableOpacity
+          style={styles.inputBox}
+          onPress={() => setShowDatePicker(true)}
+        >
+          <Text style={{ color: '#000' }}>
+            {date.toDateString()}
+          </Text>
+        </TouchableOpacity>
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={date}
+            mode="date"
+            display={Platform.OS === 'ios' ? 'spinner' : 'calendar'}
+            onChange={onChangeDate}
+          />
+        )}
       </View>
 
       {/* SAVE BUTTON */}
@@ -101,6 +114,7 @@ export default function AddIncomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+
   container: { flex: 1, backgroundColor: '#f2f2f2' },
 
   header: {
@@ -128,7 +142,12 @@ const styles = StyleSheet.create({
     margin: 10,
     padding: 15,
     borderRadius: 15,
-    elevation: 3
+
+    // 🔥 more prominent shadow
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10
   },
 
   label: {
@@ -137,15 +156,20 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
 
-  input: {
-    backgroundColor: 'grey',
-    padding: 12,
-    borderRadius: 10
+  inputBox: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    paddingHorizontal: 10
   },
 
-  dropdown: {
-    backgroundColor: 'grey',
-    borderRadius: 10
+  inputBoxText: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    padding: 12
   },
 
   button: {
@@ -160,13 +184,5 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16
-  },
-  picker: {
-  color: '#000',          // ✅ force black text
-  width: '100%'
-},
-dropdownWrapper: {
-  backgroundColor: '#fff', // ❗ must be white (not grey)
-  borderRadius: 10
-}
+  }
 });
