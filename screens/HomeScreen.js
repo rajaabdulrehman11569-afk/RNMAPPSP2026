@@ -9,7 +9,7 @@ export default function HomeScreen({ navigation }) {
       {/* 🔥 TOP SECTION WITH FULL IMAGE */}
       <View style={styles.top}>
         <ImageBackground
-          source={require('../assests/budget.png')}
+          source={require('../assests/budget.png1.png')}
           style={styles.image}
           resizeMode="cover"
         >
@@ -18,8 +18,8 @@ export default function HomeScreen({ navigation }) {
             colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
             style={styles.overlay}
           >
-            {/* 🔥 TEXT UPPER SIDE */}
-            <Text style={styles.title}>Home Budgeting</Text>
+            {/* 🔥 TEXT UPPER SIDE
+            <Text style={styles.title}>Home Budgeting</Text> */}
           </LinearGradient>
         </ImageBackground>
       </View>

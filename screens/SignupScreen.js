@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ImageBackground } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
@@ -12,18 +12,23 @@ export default function SignupScreen({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
       
-      {/* Top Gradient Section */}
-      <LinearGradient colors={['#3A4DFF', '#1E2ABF']} style={styles.top}>
-        <Text style={styles.title}>Home Budgeting</Text>
-
-        {/* ✅ Image Added */}
-        <Image
-          source={require('../assests/budget.png')} 
+      {/* 🔥 TOP IMAGE */}
+      <View style={styles.top}>
+        <ImageBackground
+          source={require('../assets/budget.png1.png')}
           style={styles.image}
-        />
-      </LinearGradient>
+          resizeMode="cover"
+        >
+          <LinearGradient 
+            colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
+            style={styles.overlay}
+          >
+            {/* <Text style={styles.title}>Home Budgeting</Text> */}
+          </LinearGradient>
+        </ImageBackground>
+      </View>
 
-      {/* Form Section */}
+      {/* 🔥 FORM */}
       <View style={styles.form}>
 
         {/* Name */}
@@ -80,13 +85,18 @@ export default function SignupScreen({ navigation }) {
         {/* Button */}
         <TouchableOpacity
           style={styles.button}
-          onPress={() => {
-            console.log({ name, password, email, phone });
-            navigation.navigate('Dashboard');
-          }}
+          onPress={() => navigation.navigate('Dashboard')}
         >
           <Text style={styles.btnText}>Sign Up</Text>
         </TouchableOpacity>
+
+        {/* Login Link */}
+        <View style={styles.loginContainer}>
+          <Text style={styles.loginText}>Already have an account? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('LogIn')}>
+            <Text style={styles.loginLink}>Login</Text>
+          </TouchableOpacity>
+        </View>
 
       </View>
     </ScrollView>
@@ -97,36 +107,39 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
 
   top: {
-    flex: 0.5,
-    justifyContent: 'center',
-    alignItems: 'center'
+    height: 300
+  },
+
+  image: {
+    width: '100%',
+    height: '100%'
+  },
+
+  overlay: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: 20
   },
 
   title: {
-    fontSize: 24,
+    fontSize: 26,
     color: '#fff',
     fontWeight: 'bold'
   },
 
-  image: {
-    width: 180,
-    height: 180,
-    resizeMode: 'contain',
-    marginTop: 15
-  },
-
+  // 🔥 FIXED (NO OVERLAP)
   form: {
     flex: 1,
-    backgroundColor: '#eee',
+    backgroundColor: '#fff',
     padding: 20,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30
+    marginTop: 10 // ✅ ab gap hai, image cut nahi hogi
   },
 
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#f5f5f5',
     borderRadius: 10,
     marginVertical: 10,
     paddingHorizontal: 10
@@ -154,5 +167,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     fontSize: 16
+  },
+
+  loginContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 15
+  },
+
+  loginText: {
+    color: '#555',
+    fontSize: 14
+  },
+
+  loginLink: {
+    color: '#5A35F0',
+    fontSize: 14,
+    fontWeight: 'bold'
   }
 });

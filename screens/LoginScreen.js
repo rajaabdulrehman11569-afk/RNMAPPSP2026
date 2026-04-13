@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ImageBackground } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
@@ -11,19 +11,24 @@ export default function LoginScreen({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
       
-      {/* Top Section */}
-      <LinearGradient colors={['#3A4DFF', '#1E2ABF']} style={styles.top}>
-        <Text style={styles.title}>Home Budgeting</Text>
-
-        <Image
-          source={require('../assests/budget.png')} // ✅ make sure path is correct
+      {/* 🔥 TOP IMAGE */}
+      <View style={styles.top}>
+        <ImageBackground
+          source={require('../assets/budget.png1.png')}
           style={styles.image}
-        />
-      </LinearGradient>
+          resizeMode="cover"
+        >
+          <LinearGradient 
+            colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
+            style={styles.overlay}
+          >
+            {/* <Text style={styles.title}>Home Budgeting</Text> */}
+          </LinearGradient>
+        </ImageBackground>
+      </View>
 
-      {/* Bottom Section */}
+      {/* 🔥 CURVED WHITE BOX */}
       <View style={styles.bottom}>
-        <Text style={styles.subtitle}>Welcome Back!</Text>
 
         {/* Email Input */}
         <View style={styles.inputContainer}>
@@ -59,18 +64,35 @@ export default function LoginScreen({ navigation }) {
           <Text style={styles.btnText}>Login</Text>
         </TouchableOpacity>
 
+        {/* Create Account */}
+        <View style={styles.signupContainer}>
+          <Text style={styles.signupText}>Create account? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
+            <Text style={styles.signupLink}>Sign Up</Text>
+          </TouchableOpacity>
+        </View>
+
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: '#fff' },
 
   top: {
+    height: 300
+  },
+
+  image: {
+    width: '100%',
+    height: '100%'
+  },
+
+  overlay: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    alignItems: 'center'
   },
 
   title: {
@@ -79,33 +101,20 @@ const styles = StyleSheet.create({
     fontWeight: 'bold'
   },
 
-  image: {
-    width: 200,
-    height: 200,
-    resizeMode: 'contain',
-    marginTop: 20
-  },
-
+  // 🔥 GAP INCREASED HERE
   bottom: {
     flex: 1,
-    backgroundColor: '#eee',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
     padding: 20,
-    justifyContent: 'center'
-  },
-
-  subtitle: {
-    fontSize: 22,
-    textAlign: 'center',
-    marginBottom: 30,
-    fontWeight: 'bold'
+    marginTop: 10   // 👈 pehle -20 tha, ab positive kar diya (clear gap)
   },
 
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#f5f5f5',
     borderRadius: 10,
     marginVertical: 10,
     paddingHorizontal: 10
@@ -132,6 +141,23 @@ const styles = StyleSheet.create({
     color: '#fff',
     textAlign: 'center',
     fontSize: 18,
+    fontWeight: 'bold'
+  },
+
+  signupContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 15
+  },
+
+  signupText: {
+    color: '#555',
+    fontSize: 14
+  },
+
+  signupLink: {
+    color: '#5A35F0',
+    fontSize: 14,
     fontWeight: 'bold'
   }
 });
