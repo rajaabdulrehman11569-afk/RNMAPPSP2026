@@ -9,7 +9,7 @@ export default function HomeScreen({ navigation }) {
       {/* 🔥 TOP SECTION WITH FULL IMAGE */}
       <View style={styles.top}>
         <ImageBackground
-          source={require('../assests/budget.png1.png')}
+          source={require('../assets/budget.png1.png')}
           style={styles.image}
           resizeMode="cover"
         >
