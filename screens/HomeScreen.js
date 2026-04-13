@@ -9,14 +9,16 @@ export default function HomeScreen({ navigation }) {
       {/* 🔥 TOP SECTION WITH FULL IMAGE */}
       <View style={styles.top}>
         <ImageBackground
-          source={require('../assests/budget.png')} // ✅ fixed path
+          source={require('../assests/budget.png')}
           style={styles.image}
           resizeMode="cover"
         >
+          {/* 🔥 LIGHT overlay (image clear dikhe gi) */}
           <LinearGradient 
-            colors={['rgba(58,77,255,0.7)', 'rgba(30,42,191,0.9)']} 
+            colors={['rgba(58,77,255,0.3)', 'rgba(30,42,191,0.4)']} 
             style={styles.overlay}
           >
+            {/* 🔥 TEXT UPPER SIDE */}
             <Text style={styles.title}>Home Budgeting</Text>
           </LinearGradient>
         </ImageBackground>
@@ -50,7 +52,6 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 
-  // 🔥 FULL IMAGE AREA
   top: { 
     flex: 1.2 
   },
@@ -60,10 +61,12 @@ const styles = StyleSheet.create({
     height: '100%',
   },
 
+  // 🔥 TEXT KO UPPER LE GAYA
   overlay: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start', // 👈 upar le gaya
     alignItems: 'center',
+    paddingTop: 60, // 👈 thoda gap top se
   },
 
   title: { 
@@ -72,16 +75,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold' 
   },
 
-  // 🔥 CURVED WHITE BOX
   bottom: {
     flex: 1,
     backgroundColor: '#fff',
-    borderTopLeftRadius: 40,   // ✅ more curve
-    borderTopRightRadius: 40,  // ✅ more curve
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
     padding: 20,
     justifyContent: 'center',
-
-    // 🔥 overlap effect (modern UI)
     marginTop: -40
   },
 
