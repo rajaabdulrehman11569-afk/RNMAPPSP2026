@@ -1,38 +1,103 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ScrollView
+  ScrollView,
+  Alert,
+  ActivityIndicator
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
 
-export default function AddIncomeScreen({ navigation }) {
+export default function AddIncomeScreen({ navigation, route }) {
+  // Login se user ka data nikalna
+  const user = route.params?.user;
+  const userId = route.params?.user?.uid || route.params?.user?.UID || route.params?.uid;
 
   const [incomeSource, setIncomeSource] = useState('Salary');
-  const [person, setPerson] = useState('Select Person');
-  const [date, setDate] = useState('02/10/2026');
+  const [person, setPerson] = useState('');
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState('2026-04-15');
+
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchFamilyMembers = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("http://10.171.149.23:5007/api/FamilyMember");
+      if (response.ok) {
+        const data = await response.json();
+        const myFamily = data.filter(m => {
+          const memberUID = m.uid || m.UID;
+          return String(memberUID) === String(userId);
+        });
+        setFamilyMembers(myFamily);
+      }
+    } catch (error) {
+      console.log("Fetch Error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchFamilyMembers();
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  const handleSaveIncome = async () => {
+    if (!amount || !person) {
+      Alert.alert("Error", "Please fill amount and select a person");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://10.171.149.23:5007/api/Income", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          UID: userId,
+          Person_Name: person,
+          Source: incomeSource,
+          Amount: parseInt(amount),
+          Date: date
+        })
+      });
+
+      if (response.ok) {
+        Alert.alert("Success", "Income Saved Successfully ✅");
+        navigation.goBack();
+      } else {
+        Alert.alert("Error", "Failed to save income");
+      }
+    } catch (error) {
+      Alert.alert("Error", "API Server not reachable");
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>
-
-      {/* HEADER */}
+      
+      {/* HEADER - Ab dynamic name show karega */}
       <LinearGradient colors={['#5FBF65', '#4CAF50']} style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.back}>← Back</Text>
         </TouchableOpacity>
-
         <Text style={styles.title}>Add Income</Text>
-        {/* <Text style={styles.subtitle}>Record new income source</Text> */}
+        <Text style={{color: '#fff', opacity: 0.8}}>
+          Logging as: {user?.name || user?.Name || 'Guest'}
+        </Text>
       </LinearGradient>
 
       {/* INCOME SOURCE */}
       <View style={styles.card}>
         <Text style={styles.label}>Income Source</Text>
-
         <View style={styles.dropdownWrapper}>
           <Picker
             selectedValue={incomeSource}
@@ -40,11 +105,42 @@ export default function AddIncomeScreen({ navigation }) {
             style={styles.picker}
             dropdownIconColor="black"
           >
-            <Picker.Item label="Salary" value="Salary" color="#222" />
-            <Picker.Item label="Freelance" value="Freelance" color="#222" />
-            <Picker.Item label="Gift" value="Gift" color="#222" />
-            <Picker.Item label="Other" value="Other" color="#222" />
+            <Picker.Item label="💰 Salary" value="Salary" />
+            <Picker.Item label="💻 Freelance" value="Freelance" />
+            <Picker.Item label="🎁 Gift" value="Gift" />
+            <Picker.Item label="✨ Other" value="Other" />
           </Picker>
+        </View>
+      </View>
+
+      {/* DYNAMIC FAMILY MEMBERS LIST */}
+      <View style={styles.card}>
+        <Text style={styles.label}>Select Family Member</Text>
+        <View style={styles.dropdownWrapper}>
+          {loading ? (
+            <ActivityIndicator size="small" color="#4CAF50" style={{ padding: 10 }} />
+          ) : (
+            <Picker
+              selectedValue={person}
+              onValueChange={(itemValue) => setPerson(itemValue)}
+              style={styles.picker}
+              dropdownIconColor="black"
+            >
+              <Picker.Item label="-- Choose Member --" value="" color="#999" />
+              {familyMembers.length > 0 ? (
+                familyMembers.map((member, index) => (
+                  <Picker.Item 
+                    key={index} 
+                    label={`${member.Name || member.name} (${member.Relationship || member.relationship})`} 
+                    value={member.Name || member.name} 
+                    color="#000"
+                  />
+                ))
+              ) : (
+                <Picker.Item label="No Members Added Yet" value="" color="red" />
+              )}
+            </Picker>
+          )}
         </View>
       </View>
 
@@ -52,52 +148,28 @@ export default function AddIncomeScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.label}>Amount (Rs)</Text>
         <TextInput
-          placeholder="Rs 0.00"
+          placeholder="Enter Amount"
           placeholderTextColor="#999"
           keyboardType="numeric"
           style={styles.input}
+          value={amount}
+          onChangeText={setAmount}
         />
-      </View>
-
-      {/* PERSON NAME */}
-      <View style={styles.card}>
-        <Text style={styles.label}>Person Name</Text>
-
-        <View style={styles.dropdownWrapper}>
-          <Picker
-            selectedValue={person}
-            onValueChange={(itemValue) => setPerson(itemValue)}
-            style={styles.picker}
-            dropdownIconColor="black"
-          >
-            <Picker.Item label="Select Person" value="" color="#555" />
-            <Picker.Item label="Ali" value="Ali" color="#222" />
-            <Picker.Item label="Ahmed" value="Ahmed" color="#222" />
-            <Picker.Item label="Usman" value="Usman" color="#222" />
-          </Picker>
-        </View>
       </View>
 
       {/* DATE */}
       <View style={styles.card}>
-        <Text style={styles.label}>Date</Text>
-
-        <View style={styles.dropdownWrapper}>
-          <Picker
-            selectedValue={date}
-            onValueChange={(itemValue) => setDate(itemValue)}
-            style={styles.picker}
-            dropdownIconColor="black"
-          >
-            <Picker.Item label="02/10/2026" value="02/10/2026" color="#222" />
-            <Picker.Item label="03/10/2026" value="03/10/2026" color="#222" />
-            <Picker.Item label="04/10/2026" value="04/10/2026" color="#222" />
-          </Picker>
-        </View>
+        <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
+        <TextInput
+          placeholder="2026-04-15"
+          placeholderTextColor="#999"
+          style={styles.input}
+          value={date}
+          onChangeText={setDate}
+        />
       </View>
 
-      {/* SAVE BUTTON */}
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button} onPress={handleSaveIncome}>
         <Text style={styles.btnText}>Save Income</Text>
       </TouchableOpacity>
 
@@ -107,75 +179,14 @@ export default function AddIncomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f2f2' },
-
-  header: {
-    padding: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20
-  },
-
+  header: { padding: 20, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   back: { color: '#fff', fontSize: 16 },
-
-  title: {
-    color: '#fff',
-    fontSize: 26,
-    fontWeight: 'bold',
-    marginTop: 10
-  },
-
-  subtitle: {
-    color: '#fff',
-    marginTop: 5
-  },
-
-  card: {
-    backgroundColor: '#fff',
-    margin: 12,
-    padding: 15,
-    borderRadius: 15,
-    elevation: 4
-  },
-
-  label: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 10
-  },
-
-  input: {
-    backgroundColor: '#fff',
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    elevation: 2
-  },
-
-  dropdownWrapper: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    elevation: 2
-  },
-
-  picker: {
-    color: '#222',
-    width: '100%'
-  },
-
-  button: {
-    backgroundColor: '#34C759',
-    margin: 15,
-    padding: 15,
-    borderRadius: 15,
-    alignItems: 'center',
-    elevation: 3
-  },
-
-  btnText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16
-  }
+  title: { color: '#fff', fontSize: 26, fontWeight: 'bold', marginTop: 10 },
+  card: { backgroundColor: '#fff', marginHorizontal: 15, marginTop: 15, padding: 15, borderRadius: 15, elevation: 3 },
+  label: { fontSize: 15, fontWeight: 'bold', marginBottom: 8, color: '#444' },
+  input: { backgroundColor: '#f9f9f9', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#ddd', color: '#000', fontWeight: 'bold' },
+  dropdownWrapper: { backgroundColor: '#f9f9f9', borderRadius: 10, borderWidth: 1, borderColor: '#ddd' },
+  picker: { color: '#000', width: '100%' },
+  button: { backgroundColor: '#34C759', margin: 20, padding: 18, borderRadius: 15, alignItems: 'center', elevation: 5 },
+  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 18 }
 });

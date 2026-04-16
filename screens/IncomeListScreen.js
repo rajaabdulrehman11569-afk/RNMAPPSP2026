@@ -1,95 +1,110 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView
+import React, { useState, useEffect } from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  FlatList, 
+  TouchableOpacity, 
+  ActivityIndicator,
+  Alert 
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 
 export default function IncomeListScreen({ navigation }) {
+  const [incomes, setIncomes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const incomeData = [
-    {
-      id: 1,
-      title: 'Freelance',
-      person: 'Jane Doe',
-      date: 'Feb 3, 2026 * 02:30 PM',
-      amount: 1200,
-      icon: 'code'
-    },
-    {
-      id: 2,
-      title: 'Salary',
-      person: 'Jane Doe',
-      date: 'Feb 1, 2026 * 09:00 AM',
-      amount: 5000,
-      icon: 'account-balance-wallet'
+  // 🔥 API se data fetch karne ka function
+  const fetchIncomes = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("http://10.171.149.23:5007/api/Income");
+      
+      if (response.ok) {
+        const data = await response.json();
+        setIncomes(data);
+      } else {
+        Alert.alert("Error", "Failed to load income list");
+      }
+    } catch (error) {
+      console.log("Fetch Error:", error);
+      Alert.alert("Error", "API not reachable ❌");
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
 
-  const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
+  // Screen load hote hi data mangwao
+  useEffect(() => {
+    fetchIncomes();
+    
+    // Agar AddIncome se wapis aayein to list refresh ho jaye
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchIncomes();
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  // Ek single row (Card) ka design
+  const renderIncomeItem = ({ item }) => (
+    <View style={styles.card}>
+      <View style={styles.cardRow}>
+        <Text style={styles.sourceText}>{item.source}</Text>
+        <Text style={styles.amountText}>Rs {item.amount}</Text>
+      </View>
+      
+      <View style={styles.cardRow}>
+        <Text style={styles.personText}>👤 {item.person_Name}</Text>
+        <Text style={styles.dateText}>{new Date(item.date).toLocaleDateString()}</Text>
+      </View>
+    </View>
+  );
 
   return (
-    <ScrollView style={styles.container}>
-
+    <View style={styles.container}>
       {/* HEADER */}
       <LinearGradient colors={['#5FBF65', '#4CAF50']} style={styles.header}>
-        
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.back}>← Back</Text>
         </TouchableOpacity>
-
-        <Text style={styles.title}>Income</Text>
-        {/* <Text style={styles.subtitle}>
-          {incomeData.length} total income records
-        </Text> */}
+        <Text style={styles.title}>Income Records</Text>
       </LinearGradient>
 
-      {/* LIST */}
-      <View style={styles.listContainer}>
-        {incomeData.map((item) => (
-          <View key={item.id} style={styles.card}>
+      {/* LIST OR LOADING */}
+      {loading ? (
+        <ActivityIndicator size="large" color="#4CAF50" style={{ marginTop: 50 }} />
+      ) : (
+        <FlatList
+          data={incomes}
+          keyExtractor={(item) => item.incomE_ID.toString()}
+          renderItem={renderIncomeItem}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>No income records found.</Text>
+          }
+        />
+      )}
 
-            {/* LEFT ICON */}
-            <Icon name={item.icon} size={28} color="#000" />
-
-            {/* TEXT */}
-            <View style={styles.textContainer}>
-              <Text style={styles.itemTitle}>{item.title}</Text>
-              <Text style={styles.person}>{item.person}</Text>
-              <Text style={styles.date}>{item.date}</Text>
-            </View>
-
-            {/* AMOUNT */}
-            <Text style={styles.amount}>+Rs {item.amount.toLocaleString()}</Text>
-
-          </View>
-        ))}
-
-        {/* TOTAL */}
-        <View style={styles.totalCard}>
-          <Text style={styles.totalText}>Total Income</Text>
-          <Text style={styles.totalAmount}>
-            +Rs {totalIncome.toLocaleString()}
-          </Text>
-        </View>
-
-      </View>
-
-    </ScrollView>
+      {/* FAB (Floating Action Button) to add new income */}
+      <TouchableOpacity 
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddIncome')}
+      >
+        <Text style={styles.fabText}>+</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f2f2' },
-
+  
   header: {
     padding: 20,
+    paddingTop: 40,
     borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20
+    borderBottomRightRadius: 20,
+    marginBottom: 10
   },
 
   back: { color: '#fff', fontSize: 16 },
@@ -101,70 +116,70 @@ const styles = StyleSheet.create({
     marginTop: 10
   },
 
-  subtitle: {
-    color: '#fff',
-    marginTop: 5,
+  card: {
+    backgroundColor: '#fff',
+    marginHorizontal: 15,
+    marginVertical: 8,
+    padding: 15,
+    borderRadius: 12,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+  },
+
+  cardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 2
+  },
+
+  sourceText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333'
+  },
+
+  amountText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#4CAF50'
+  },
+
+  personText: {
+    color: '#666',
+    fontSize: 14
+  },
+
+  dateText: {
+    color: '#999',
+    fontSize: 12
+  },
+
+  emptyText: {
+    textAlign: 'center',
+    marginTop: 50,
+    color: '#999',
     fontSize: 16
   },
 
-  listContainer: {
-    marginTop: 10
-  },
-
-  card: {
-    backgroundColor: '#fff',
-    margin: 10,
-    padding: 15,
-    borderRadius: 15,
-    flexDirection: 'row',
+  fab: {
+    position: 'absolute',
+    bottom: 25,
+    right: 25,
+    backgroundColor: '#4CAF50',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
     alignItems: 'center',
-    elevation: 3
+    elevation: 5
   },
 
-  textContainer: {
-    flex: 1,
-    marginLeft: 10
-  },
-
-  itemTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000'
-  },
-
-  person: {
-    color: '#555',
-    marginTop: 2
-  },
-
-  date: {
-    color: '#777',
-    marginTop: 2
-  },
-
-  amount: {
-    color: 'green',
-    fontWeight: 'bold'
-  },
-
-  totalCard: {
-    backgroundColor: '#fff',
-    margin: 10,
-    padding: 15,
-    borderRadius: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    elevation: 3
-  },
-
-  totalText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#555'
-  },
-
-  totalAmount: {
-    color: 'green',
+  fabText: {
+    color: '#fff',
+    fontSize: 30,
     fontWeight: 'bold'
   }
 });

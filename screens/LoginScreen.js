@@ -16,7 +16,7 @@ export default function LoginScreen({ navigation }) {
   }
 
   try {
-    const response = await fetch("http://192.168.1.43:5007/api/Users/GetUsers", {
+    const response = await fetch("http://10.171.149.23:5007/api/Users/Login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
