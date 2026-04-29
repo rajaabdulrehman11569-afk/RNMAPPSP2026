@@ -35,7 +35,7 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
 
     try {
       // 👈 URL aapke FamilyMemberController ke mutabiq
-      const response = await fetch("http://10.171.149.23:5007/api/FamilyMember", {
+      const response = await fetch("http://10.96.59.23:5007/api/FamilyMember", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

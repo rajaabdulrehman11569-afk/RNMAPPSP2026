@@ -18,7 +18,7 @@ export default function IncomeListScreen({ navigation }) {
   const fetchIncomes = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://10.171.149.23:5007/api/Income");
+      const response = await fetch("http://10.96.59.23:5007/api/Income");
       
       if (response.ok) {
         const data = await response.json();

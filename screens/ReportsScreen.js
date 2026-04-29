@@ -8,8 +8,7 @@ import {
   Dimensions,
   ActivityIndicator
 } from 'react-native';
-// 1. Isay import karein
-import { SafeAreaView } from 'react-native-safe-area-context'; 
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarChart } from 'react-native-chart-kit';
 import DropDownPicker from 'react-native-dropdown-picker';
 
@@ -47,9 +46,10 @@ export default function ReportsScreen({ route }) {
       setMonthValue(new Date().getMonth());
     } else {
       setItems([
-        { label: '2024', value: 2024 },
-        { label: '2025', value: 2025 },
-        { label: '2026', value: 2026 },
+        { label: '2024', value: 2024 }, { label: '2025', value: 2025 },
+        { label: '2026', value: 2026 }, { label: '2027', value: 2027 },
+        { label: '2028', value: 2028 }, { label: '2029', value: 2029 },
+        { label: '2030', value: 2030 },
       ]);
       setMonthValue(new Date().getFullYear());
     }
@@ -59,8 +59,8 @@ export default function ReportsScreen({ route }) {
     try {
       setLoading(true);
       const [incRes, expRes] = await Promise.all([
-        fetch(`http://10.171.149.23:5007/api/Income`),
-        fetch(`http://10.171.149.23:5007/api/Expense`) 
+        fetch(`http://10.96.59.23:5007/api/Income`),
+        fetch(`http://10.96.59.23:5007/api/Expense`)
       ]);
 
       const incData = await incRes.json();
@@ -81,10 +81,10 @@ export default function ReportsScreen({ route }) {
         return d.getFullYear();
       };
 
-      const currentIncome = myIncome.filter(inc => 
+      const currentIncome = myIncome.filter(inc =>
         mode === 'Monthly' ? getMonthFromDate(inc.Date || inc.date) === monthValue : getYearFromDate(inc.Date || inc.date) === monthValue
       );
-      const currentExpenses = myExpenses.filter(exp => 
+      const currentExpenses = myExpenses.filter(exp =>
         mode === 'Monthly' ? getMonthFromDate(exp.Date || exp.date) === monthValue : getYearFromDate(exp.Date || exp.date) === monthValue
       );
 
@@ -146,9 +146,8 @@ export default function ReportsScreen({ route }) {
   }
 
   return (
-    // 2. View ki jagah SafeAreaView use karein
-    <SafeAreaView style={styles.container}> 
-      <ScrollView nestedScrollEnabled={true}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.title}>Reports</Text>
 
@@ -161,7 +160,8 @@ export default function ReportsScreen({ route }) {
             </TouchableOpacity>
           </View>
 
-          <View style={{ marginTop: 15, zIndex: 5000 }}>
+          {/* DROP DOWN SECTION */}
+          <View style={styles.dropdownContainer}>
             <DropDownPicker
               open={open}
               value={monthValue}
@@ -170,7 +170,11 @@ export default function ReportsScreen({ route }) {
               setValue={setMonthValue}
               setItems={setItems}
               listMode="SCROLLVIEW"
+              dropDownMaxHeight={200}
+              nestedScrollEnabled={true}
+              placeholder="Select Period"
               style={styles.dropdown}
+              dropDownContainerStyle={styles.dropdownList}
             />
           </View>
         </View>
@@ -189,6 +193,19 @@ export default function ReportsScreen({ route }) {
         {mode === 'Yearly' && (
           <View style={styles.chartContainer}>
             <Text style={styles.sectionTitle}>Yearly Overview</Text>
+            
+            {/* GRAPH LEGENDS (Colors indicators) */}
+            <View style={styles.legendRow}>
+              <View style={styles.legendItem}>
+                <View style={[styles.dot, { backgroundColor: '#4CAF50' }]} />
+                <Text style={styles.legendText}>Income</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.dot, { backgroundColor: '#F44336' }]} />
+                <Text style={styles.legendText}>Expense</Text>
+              </View>
+            </View>
+
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={yearlyGraphData}
@@ -197,6 +214,8 @@ export default function ReportsScreen({ route }) {
                 chartConfig={chartConfig}
                 style={{ borderRadius: 15, marginVertical: 10 }}
                 fromZero={true}
+                flatColor={true}
+                withInnerLines={true}
               />
             </ScrollView>
           </View>
@@ -204,14 +223,16 @@ export default function ReportsScreen({ route }) {
 
         {mode === 'Monthly' && (
           <View style={{ paddingBottom: 30 }}>
-            <Text style={styles.sectionTitle}>Breakdown</Text>
+            <Text style={styles.sectionTitle}>Expense Breakdown</Text>
             {expenseBreakdown.map((item, index) => (
               <View key={index} style={styles.item}>
                 <View style={styles.row}>
                   <Text style={styles.name}>{item.name}</Text>
                   <Text style={styles.value}>Rs {item.amount}</Text>
                 </View>
-                <View style={styles.barBg}><View style={[styles.barFill, { width: `${(item.amount/totalExpense)*100}%`, backgroundColor: item.color }]} /></View>
+                <View style={styles.barBg}>
+                  <View style={[styles.barFill, { width: `${totalExpense > 0 ? (item.amount / totalExpense) * 100 : 0}%`, backgroundColor: item.color }]} />
+                </View>
               </View>
             ))}
             {expenseBreakdown.length === 0 && <Text style={styles.noData}>No data for this month.</Text>}
@@ -228,30 +249,38 @@ const chartConfig = {
   backgroundGradientTo: '#fff',
   decimalPlaces: 0,
   color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-  labelColor: () => '#000',
+  labelColor: () => '#333',
+  barPercentage: 0.5,
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f2f2' },
   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { paddingHorizontal: 20, paddingTop: 10, zIndex: 5000 },
-  title: { fontSize: 24, fontWeight: 'bold' },
-  toggle: { flexDirection: 'row', backgroundColor: '#ddd', borderRadius: 25, marginTop: 15 },
-  toggleBtn: { flex: 1, padding: 12, alignItems: 'center', borderRadius: 25 },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#333' },
+  toggle: { flexDirection: 'row', backgroundColor: '#ddd', borderRadius: 25, marginTop: 15, overflow: 'hidden' },
+  toggleBtn: { flex: 1, padding: 12, alignItems: 'center' },
   activeToggle: { backgroundColor: '#5A35F0' },
-  activeText: { color: '#fff' },
+  activeText: { color: '#fff', fontWeight: 'bold' },
   inactiveText: { color: '#666' },
-  dropdown: { borderColor: '#ddd', borderRadius: 10 },
+  dropdownContainer: { marginTop: 15, zIndex: 6000, elevation: 10 },
+  dropdown: { borderColor: '#ddd', borderRadius: 10, backgroundColor: '#fff' },
+  dropdownList: { borderColor: '#ddd', backgroundColor: '#fff', elevation: 5 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 15, marginTop: 15 },
-  summaryBox: { width: '48%', padding: 20, borderRadius: 15 },
-  summaryText: { color: '#fff', fontSize: 13 },
-  summaryAmount: { color: '#fff', fontWeight: 'bold', fontSize: 18 },
-  sectionTitle: { margin: 15, fontSize: 18, fontWeight: 'bold' },
+  summaryBox: { width: '48%', padding: 20, borderRadius: 15, elevation: 3 },
+  summaryText: { color: '#fff', fontSize: 13, opacity: 0.9 },
+  summaryAmount: { color: '#fff', fontWeight: 'bold', fontSize: 18, marginTop: 5 },
+  sectionTitle: { margin: 15, fontSize: 18, fontWeight: 'bold', color: '#333' },
   item: { marginHorizontal: 15, marginVertical: 10 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  name: { fontWeight: 'bold' },
-  barBg: { height: 10, backgroundColor: '#e0e0e0', borderRadius: 5, marginTop: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
+  name: { fontWeight: '600', color: '#444' },
+  value: { color: '#666', fontWeight: 'bold' },
+  barBg: { height: 10, backgroundColor: '#e0e0e0', borderRadius: 5 },
   barFill: { height: 10, borderRadius: 5 },
-  chartContainer: { margin: 15, backgroundColor: '#fff', padding: 15, borderRadius: 20 },
-  noData: { textAlign: 'center', marginTop: 30, color: '#999' }
+  chartContainer: { margin: 15, backgroundColor: '#fff', padding: 15, borderRadius: 20, elevation: 2 },
+  legendRow: { flexDirection: 'row', justifyContent: 'center', marginBottom: 10 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', mx: 10, marginHorizontal: 10 },
+  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 5 },
+  legendText: { fontSize: 12, color: '#666' },
+  noData: { textAlign: 'center', marginTop: 30, color: '#999', fontSize: 16 }
 });

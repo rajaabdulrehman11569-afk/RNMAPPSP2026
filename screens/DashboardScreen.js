@@ -27,8 +27,8 @@ export default function Dashboard({ navigation, route }) {
     try {
       // API Calls
       const [incRes, expRes] = await Promise.all([
-        fetch(`http://10.171.149.23:5007/api/Income`),
-        fetch(`http://10.171.149.23:5007/api/Expense`)
+        fetch(`http://10.96.59.23:5007/api/Income`),
+        fetch(`http://10.96.59.23:5007/api/Expense`)
       ]);
 
       const incData = await incRes.json();

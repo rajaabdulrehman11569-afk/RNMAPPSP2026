@@ -18,7 +18,7 @@ export default function ExpensesListScreen({ navigation }) {
   const fetchExpenses = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://10.171.149.23:5007/api/Expense");
+      const response = await fetch("http://10.96.59.23:5007/api/Expense");
       if (response.ok) {
         const data = await response.json();
         setExpenseData(data);
