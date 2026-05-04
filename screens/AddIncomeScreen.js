@@ -12,10 +12,12 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
 
+// ... existing imports
+
 export default function AddIncomeScreen({ navigation, route }) {
-  // Login se user ka data nikalna
   const user = route.params?.user;
-  const userId = route.params?.user?.uid || route.params?.user?.UID || route.params?.uid;
+  // Sab variants check kar liye taake ID miss na ho
+  const userId = user?.uid || user?.UID || user?.id;
 
   const [incomeSource, setIncomeSource] = useState('Salary');
   const [person, setPerson] = useState('');
@@ -25,16 +27,24 @@ export default function AddIncomeScreen({ navigation, route }) {
   const [familyMembers, setFamilyMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Consistency ke liye base URL aik hi rakhein
+  const API_BASE = "http://10.96.59.23:5007/api";
+
   const fetchFamilyMembers = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://10.171.149.23:5007/api/FamilyMember");
+      const response = await fetch(`${API_BASE}/FamilyMember`);
       if (response.ok) {
         const data = await response.json();
+        // Console log karein check karne ke liye ke data aa raha hai ya nahi
+        console.log("All Members:", data);
+        
         const myFamily = data.filter(m => {
-          const memberUID = m.uid || m.UID;
+          // Dono sides ko string mein convert karein for safe matching
+          const memberUID = m.UID || m.uid;
           return String(memberUID) === String(userId);
         });
+        
         setFamilyMembers(myFamily);
       }
     } catch (error) {
@@ -46,10 +56,10 @@ export default function AddIncomeScreen({ navigation, route }) {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      fetchFamilyMembers();
+      if (userId) fetchFamilyMembers();
     });
     return unsubscribe;
-  }, [navigation]);
+  }, [navigation, userId]);
 
   const handleSaveIncome = async () => {
     if (!amount || !person) {
@@ -58,14 +68,14 @@ export default function AddIncomeScreen({ navigation, route }) {
     }
 
     try {
-      const response = await fetch("http://10.96.59.23:5007/api/Income", {
+      const response = await fetch(`${API_BASE}/Income`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           UID: userId,
           Person_Name: person,
           Source: incomeSource,
-          Amount: parseInt(amount),
+          Amount: parseFloat(amount), // Ensure number type
           Date: date
         })
       });
@@ -74,12 +84,16 @@ export default function AddIncomeScreen({ navigation, route }) {
         Alert.alert("Success", "Income Saved Successfully ✅");
         navigation.goBack();
       } else {
+        const errorText = await response.text();
+        console.log("Post Error Detail:", errorText);
         Alert.alert("Error", "Failed to save income");
       }
     } catch (error) {
       Alert.alert("Error", "API Server not reachable");
     }
   };
+
+  // ... (Keep your existing return and styles)
 
   return (
     <ScrollView style={styles.container}>

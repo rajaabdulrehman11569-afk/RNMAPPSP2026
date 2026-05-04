@@ -12,34 +12,33 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Picker } from '@react-native-picker/picker';
 
+// ... existing imports
+
 export default function AddFamilyMemberScreen({ navigation, route }) {
-  // Login se user object nikalna (UID ke liye)
   const user = route.params?.user;
+  // Ensure userId exists
+  const userId = user?.uid || user?.UID || user?.id;
   
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('Brother');
 
   const handleSaveMember = async () => {
-    // Basic Validation
     if (!name.trim()) {
       Alert.alert("Error", "Please enter a name");
       return;
     }
 
-    // Backend object matching your C# Model
     const memberData = {
-      UID: user?.uid || user?.UID || 1, // Agar login data na mile to testing ke liye 1
-      Name: name,                      // Controller expects 'Name'
-      Relationship: relation           // Controller expects 'Relationship'
+      UID: userId, // Ensure this is not null
+      Name: name,
+      Relationship: relation
     };
 
     try {
-      // 👈 URL aapke FamilyMemberController ke mutabiq
+      // ⚠️ Use your PC's current IP (e.g., 10.96.59.23)
       const response = await fetch("http://10.96.59.23:5007/api/FamilyMember", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(memberData)
       });
 
@@ -47,14 +46,14 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
         Alert.alert("Success", "Family Member Added! ✅");
         navigation.goBack();
       } else {
-        const errorMsg = await response.text();
-        Alert.alert("Error", errorMsg || "Could not add member");
+        Alert.alert("Error", "Server returned an error");
       }
     } catch (error) {
-      console.log("Post Error:", error);
-      Alert.alert("Error", "API server not reachable ❌");
+      Alert.alert("Error", "API server not reachable");
     }
   };
+
+  // ... (Keep your existing return and styles)
 
   return (
     <ScrollView style={styles.container}>
