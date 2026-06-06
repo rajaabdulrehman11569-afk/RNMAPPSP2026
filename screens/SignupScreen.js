@@ -27,7 +27,7 @@ export default function SignupScreen({ navigation }) {
     try {
       console.log("Calling API...");
 
-      const response = await fetch("http://10.96.59.23:5007/api/Users/AddUser", {
+      const response = await fetch("http://10.176.222.23:5007/api/Users/AddUser", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

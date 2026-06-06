@@ -347,8 +347,8 @@ export default function ReportsScreen({ route }) {
     try {
       setLoading(true);
       const [incRes, expRes] = await Promise.all([
-        fetch(`http://10.96.59.23:5007/api/Income`),
-        fetch(`http://10.96.59.23:5007/api/Expense`)
+        fetch(`http://10.176.222.23:5007/api/Income`),
+        fetch(`http://10.176.222.23:5007/api/Expense`)
       ]);
 
       const incData = await incRes.json();

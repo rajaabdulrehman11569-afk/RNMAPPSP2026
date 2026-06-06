@@ -229,7 +229,7 @@ export default function AddIncomeScreen({ navigation, route }) {
   const [familyMembers, setFamilyMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const API_BASE = "http://10.96.59.23:5007/api";
+  const API_BASE = "http://10.176.222.23:5007/api";
 
   const fetchFamilyMembers = async () => {
     try {
