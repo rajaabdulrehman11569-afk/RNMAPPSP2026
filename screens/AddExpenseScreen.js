@@ -24,40 +24,40 @@ export default function AddExpenseScreen({ navigation, route }) {
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]); 
 
   const handleSaveExpense = async () => {
-  if (!amount || !date) {
-    Alert.alert("Error", "Please fill Amount and Date");
-    return;
-  }
-
-  try {
-    const response = await fetch("http://10.176.222.23:5007/api/Expense", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        UID: userId,
-        Category: category,
-        Description: description || "",
-        Amount: parseFloat(amount),
-        Date: date.trim()
-      })
-    });
-
-    // Pehle check karein response status
-    if (response.ok) {
-      // Agar backend se text aa raha hai toh usey handle karein
-      const responseData = await response.text();
-      console.log("Server says:", responseData);
-      
-      Alert.alert("Success", "Expense Added! ✅");
-      navigation.goBack(); // Dashboard refresh ho jayega
-    } else {
-      Alert.alert("Error", "Server returned an error status");
+    if (!amount || !date) {
+      Alert.alert("Error", "Please fill Amount and Date");
+      return;
     }
-  } catch (error) {
-    console.log("Submit Error:", error);
-    Alert.alert("Error", "Connection failed! Check if your backend is running.");
-  }
-};
+
+    try {
+      const response = await fetch("http://192.168.43.126:5007/api/Expense", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          UID: userId,
+          Category: category,
+          Description: description || "",
+          Amount: parseFloat(amount),
+          Date: date.trim()
+        })
+      });
+
+      // Pehle check karein response status
+      if (response.ok) {
+        // Agar backend se text aa raha hai toh usey handle karein
+        const responseData = await response.text();
+        console.log("Server says:", responseData);
+        
+        Alert.alert("Success", "Expense Added! ✅");
+        navigation.goBack(); // Dashboard refresh ho jayega
+      } else {
+        Alert.alert("Error", "Server returned an error status");
+      }
+    } catch (error) {
+      console.log("Submit Error:", error);
+      Alert.alert("Error", "Connection failed! Check if your backend is running.");
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>

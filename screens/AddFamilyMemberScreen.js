@@ -167,7 +167,7 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
 
     try {
       // ⚠️ Use your Laptop's actual IPv4 address
-      const response = await fetch("http://10.176.222.23:5007/api/FamilyMember", {
+      const response = await fetch("http://192.168.43.126:5007/api/FamilyMember", {
         method: "POST",
         headers: {
           "Accept": "application/json",

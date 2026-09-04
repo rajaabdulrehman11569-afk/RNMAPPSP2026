@@ -11,17 +11,24 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-export default function ExpensesListScreen({ navigation }) {
+export default function ExpensesListScreen({ navigation, route }) {
+  // 🔥 Login user ki ID nikalna
+  const user = route.params?.user;
+  const userId = user?.uid || user?.UID || route.params?.uid;
+
   const [expenseData, setExpenseData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchExpenses = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://10.176.222.23:5007/api/Expense");
+      const response = await fetch("http://192.168.43.126:5007/api/Expense");
       if (response.ok) {
         const data = await response.json();
-        setExpenseData(data);
+        
+        // 🔥 Sirf login user ke expenses filter karna
+        const filteredData = data.filter(item => (item.uid || item.UID) == userId);
+        setExpenseData(filteredData);
       } else {
         Alert.alert("Error", "Failed to fetch expenses");
       }
@@ -38,9 +45,10 @@ export default function ExpensesListScreen({ navigation }) {
       fetchExpenses();
     });
     return unsubscribe;
-  }, [navigation]);
+  }, [navigation, userId]);
 
-  const totalExpense = expenseData.reduce((sum, item) => sum + item.amount, 0);
+  // 🔥 Total Expense ab sirf filtered data ka hi calculate hoga
+  const totalExpense = expenseData.reduce((sum, item) => sum + (item.amount || item.Amount || 0), 0);
 
   const getIcon = (category) => {
     switch (category) {
@@ -71,21 +79,22 @@ export default function ExpensesListScreen({ navigation }) {
           {loading ? (
             <ActivityIndicator size="large" color="#4A6CF7" style={{ marginTop: 20 }} />
           ) : (
-            expenseData.map((item) => (
-              <View key={item.eid} style={styles.card}>
-                <Icon name={getIcon(item.category)} size={28} color="#000" />
+            expenseData.map((item, index) => (
+              <View key={item.eid || item.EID || index} style={styles.card}>
+                <Icon name={getIcon(item.category || item.Category)} size={28} color="#000" />
                 
                 <View style={styles.textContainer}>
-                  <Text style={styles.itemTitle}>{item.category}</Text>
-                  {/* FIX: Yahan extra space ko Text ke andar kar diya gaya hai */}
+                  <Text style={styles.itemTitle}>{item.category || item.Category}</Text>
                   <Text style={styles.date}>
-                    {new Date(item.date).toLocaleDateString()}
+                    {new Date(item.date || item.Date).toLocaleDateString()}
                   </Text>
-                  {item.description ? <Text style={styles.desc}>{item.description}</Text> : null}
+                  {(item.description || item.Description) ? (
+                    <Text style={styles.desc}>{item.description || item.Description}</Text>
+                  ) : null}
                 </View>
 
                 <Text style={styles.amount}>
-                  -Rs {item.amount.toLocaleString()}
+                  -Rs {(item.amount || item.Amount || 0).toLocaleString()}
                 </Text>
               </View>
             ))
@@ -109,10 +118,10 @@ export default function ExpensesListScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      {/* ADD BUTTON */}
+      {/* ADD BUTTON - Passing context forward */}
       <TouchableOpacity 
         style={styles.fab}
-        onPress={() => navigation.navigate('AddExpense')}
+        onPress={() => navigation.navigate('AddExpense', { user: user, uid: userId })}
       >
         <Text style={styles.fabText}>+</Text>
       </TouchableOpacity>
