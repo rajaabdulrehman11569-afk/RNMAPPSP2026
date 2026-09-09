@@ -12,16 +12,30 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
 
 export default function AddExpenseScreen({ navigation, route }) {
-  // Dashboard se user ID lein (Amir ke liye 15 nikalega)
   const user = route.params?.user;
   const userId = user?.uid || user?.UID || 15; 
 
   const [category, setCategory] = useState('Grocery');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
-  
-  // Date format: YYYY-MM-DD
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]); 
+
+  // Fixed Navigation Handler matching App.js route names
+  const handleCategoryChange = (itemValue) => {
+    if (itemValue === 'ChildrenExpenses') {
+      setTimeout(() => {
+        navigation.navigate('ChildrenExpense', { user }); // Corrected screen name
+      }, 100);
+      setCategory('Grocery');
+    } else if (itemValue === 'ZakatExpense') {
+      setTimeout(() => {
+        navigation.navigate('ZakatExpense', { user }); // Corrected screen name
+      }, 100);
+      setCategory('Grocery');
+    } else {
+      setCategory(itemValue);
+    }
+  };
 
   const handleSaveExpense = async () => {
     if (!amount || !date) {
@@ -42,14 +56,9 @@ export default function AddExpenseScreen({ navigation, route }) {
         })
       });
 
-      // Pehle check karein response status
       if (response.ok) {
-        // Agar backend se text aa raha hai toh usey handle karein
-        const responseData = await response.text();
-        console.log("Server says:", responseData);
-        
         Alert.alert("Success", "Expense Added! ✅");
-        navigation.goBack(); // Dashboard refresh ho jayega
+        navigation.goBack();
       } else {
         Alert.alert("Error", "Server returned an error status");
       }
@@ -61,7 +70,6 @@ export default function AddExpenseScreen({ navigation, route }) {
 
   return (
     <ScrollView style={styles.container}>
-      {/* HEADER */}
       <LinearGradient colors={['#FF4B4B', '#E53935']} style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.back}>← Back</Text>
@@ -70,17 +78,18 @@ export default function AddExpenseScreen({ navigation, route }) {
         <Text style={{color: '#fff', opacity: 0.8}}>Logging as: {user?.name || 'Amir'}</Text>
       </LinearGradient>
 
-      {/* CATEGORY */}
       <View style={styles.card}>
         <Text style={styles.label}>Expense Category</Text>
         <View style={styles.dropdownWrapper}>
           <Picker
             selectedValue={category}
-            onValueChange={(v) => setCategory(v)}
+            onValueChange={(itemValue) => handleCategoryChange(itemValue)}
             style={styles.picker}
             dropdownIconColor="black"
           >
             <Picker.Item label="🛒 Grocery" value="Grocery" color="#000" />
+            <Picker.Item label="👶 Children Expenses (Open Screen)" value="ChildrenExpenses" color="#E53935" />
+            <Picker.Item label="💰 Zakat Payment (Open Screen)" value="ZakatExpense" color="#E53935" />
             <Picker.Item label="⚡ Electricity Bill" value="Electricity" color="#000" />
             <Picker.Item label="🔥 Gas Bill" value="Gas" color="#000" />
             <Picker.Item label="💧 Water Bill" value="Water" color="#000" />
@@ -91,7 +100,6 @@ export default function AddExpenseScreen({ navigation, route }) {
         </View>
       </View>
 
-      {/* AMOUNT */}
       <View style={styles.card}>
         <Text style={styles.label}>Amount (Rs)</Text>
         <TextInput
@@ -104,7 +112,6 @@ export default function AddExpenseScreen({ navigation, route }) {
         />
       </View>
 
-      {/* DESCRIPTION */}
       <View style={styles.card}>
         <Text style={styles.label}>Description</Text>
         <TextInput
@@ -116,7 +123,6 @@ export default function AddExpenseScreen({ navigation, route }) {
         />
       </View>
 
-      {/* DATE */}
       <View style={styles.card}>
         <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
         <TextInput

@@ -1,134 +1,3 @@
-// import React, { useState } from 'react';
-// import {
-//   View,
-//   Text,
-//   StyleSheet,
-//   TextInput,
-//   TouchableOpacity,
-//   ScrollView,
-//   Alert
-// } from 'react-native';
-// import LinearGradient from 'react-native-linear-gradient';
-// import Icon from 'react-native-vector-icons/MaterialIcons';
-// import { Picker } from '@react-native-picker/picker';
-
-// // ... existing imports
-
-// export default function AddFamilyMemberScreen({ navigation, route }) {
-//   // Login se user object nikalna
-//   const user = route.params?.user;
-  
-//   // Controller Int32 expect karta hai, isliye number mein convert karna zaroori hai
-//   const userId = parseInt(user?.uid || user?.UID || user?.id || 1);
-  
-//   const [name, setName] = useState('');
-//   const [relation, setRelation] = useState('Brother');
-
-//   const handleSaveMember = async () => {
-//     // Validation
-//     if (!name.trim()) {
-//       Alert.alert("Error", "Please enter a name");
-//       return;
-//     }
-
-//     // Backend Controller (C#) ke properties se match karta hua object
-//     const memberData = {
-//       UID: userId,             // Send as Integer
-//       Name: name.trim(),       // Matches C# Property 'Name'
-//       Relationship: relation   // Matches C# Property 'Relationship'
-//     };
-
-//     try {
-//       // ⚠️ IP Address check karlein (10.96.59.23)
-//       const response = await fetch("http://10.96.59.23:5007/api/FamilyMember", {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json"
-//         },
-//         body: JSON.stringify(memberData)
-//       });
-
-//       if (response.ok) {
-//         Alert.alert("Success", "Family Member Added! ✅");
-//         navigation.goBack(); // Wapis Add Income screen par jane ke liye
-//       } else {
-//         const errorMsg = await response.text();
-//         Alert.alert("Error", errorMsg || "Could not add member");
-//       }
-//     } catch (error) {
-//       console.log("Post Error:", error);
-//       Alert.alert("Error", "API server not reachable ❌");
-//     }
-//   };
-//   // ... (Keep your existing return and styles)
-
-//   return (
-//     <ScrollView style={styles.container}>
-//       {/* HEADER */}
-//       <LinearGradient colors={['#6A5AE0', '#5A35F0']} style={styles.header}>
-//         <TouchableOpacity onPress={() => navigation.goBack()}>
-//           <Text style={styles.back}>← Back</Text>
-//         </TouchableOpacity>
-//         <Text style={styles.title}>Add Family Member</Text>
-//       </LinearGradient>
-
-//       <View style={styles.card}>
-//         <Text style={styles.label}>Name</Text>
-//         <View style={styles.inputContainer}>
-//           <Icon name="person" size={20} color="#666" />
-//           <TextInput
-//             placeholder="Member Name"
-//             placeholderTextColor="#999"
-//             style={styles.input}
-//             value={name}
-//             onChangeText={setName}
-//           />
-//         </View>
-
-//         <Text style={styles.label}>Relationship</Text>
-//         <View style={styles.dropdownWrapper}>
-//           <Icon name="group" size={20} color="#666" style={{marginLeft: 10}} />
-//           <Picker
-//             selectedValue={relation}
-//             onValueChange={(itemValue) => setRelation(itemValue)}
-//             style={styles.picker}
-//             dropdownIconColor="#000"
-//           >
-//             <Picker.Item label="Sister" value="Sister" color="#000" />
-//             <Picker.Item label="Brother" value="Brother" color="#000" />
-//             <Picker.Item label="Son" value="Son" color="#000" />
-//             <Picker.Item label="Daughter" value="Daughter" color="#000" />
-//             <Picker.Item label="Father" value="Father" color="#000" />
-//             <Picker.Item label="Mother" value="Mother" color="#000" />
-//           </Picker>
-//         </View>
-//       </View>
-
-//       <TouchableOpacity style={styles.button} onPress={handleSaveMember}>
-//         <Text style={styles.btnText}>Save Member</Text>
-//       </TouchableOpacity>
-//     </ScrollView>
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   container: { flex: 1, backgroundColor: '#f2f2f2' },
-//   header: { padding: 20, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
-//   back: { color: '#fff', fontSize: 16 },
-//   title: { color: '#fff', fontSize: 24, fontWeight: 'bold', marginTop: 10 },
-//   card: { backgroundColor: '#fff', margin: 15, padding: 20, borderRadius: 15, elevation: 3 },
-//   label: { fontSize: 14, fontWeight: 'bold', color: '#555', marginBottom: 5, marginTop: 10 },
-//   inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eee', borderRadius: 10, paddingHorizontal: 10, marginVertical: 5 },
-//   input: { flex: 1, padding: 12, color: '#000' },
-//   dropdownWrapper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eee', borderRadius: 10, marginVertical: 5 },
-//   picker: { flex: 1, color: '#000' },
-//   button: { backgroundColor: '#5A35F0', margin: 15, padding: 18, borderRadius: 15, alignItems: 'center' },
-//   btnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 }
-// });
-
-
-
-
 import React, { useState } from 'react';
 import {
   View,
@@ -137,17 +6,17 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  SafeAreaView,
   Alert,
   ActivityIndicator
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Picker } from '@react-native-picker/picker';
 
 export default function AddFamilyMemberScreen({ navigation, route }) {
   const user = route.params?.user;
   const userId = parseInt(user?.uid || user?.UID || user?.id || 1);
-  
+
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('Brother');
   const [loading, setLoading] = useState(false);
@@ -166,7 +35,6 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
     };
 
     try {
-      // ⚠️ Use your Laptop's actual IPv4 address
       const response = await fetch("http://192.168.43.126:5007/api/FamilyMember", {
         method: "POST",
         headers: {
@@ -176,91 +44,149 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
         body: JSON.stringify(memberData)
       });
 
-      const responseText = await response.text();
-
       if (response.ok) {
         Alert.alert("Success", "Family Member Added! ✅");
         navigation.goBack();
       } else {
+        const responseText = await response.text();
         Alert.alert("Error", responseText || "Could not add member");
       }
     } catch (error) {
       console.log("Post Error:", error);
-      Alert.alert("Connection Error", "API server not reachable. Check your IP and Network.");
+      Alert.alert("Connection Error", "API server not reachable. Check network and IP.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <LinearGradient colors={['#6A5AE0', '#5A35F0']} style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Add Family Member</Text>
-      </LinearGradient>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        
+        {/* HEADER */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()}>
+            <Icon name="chevron-left" size={24} color="#fff" />
+            <Text style={styles.backText}>Back</Text>
+          </TouchableOpacity>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>Name</Text>
-        <View style={styles.inputContainer}>
-          <Icon name="person" size={20} color="#666" />
-          <TextInput
-            placeholder="Member Name"
-            placeholderTextColor="#999"
-            style={styles.input}
-            value={name}
-            onChangeText={setName}
-          />
+          <View style={styles.headerContent}>
+            <View style={styles.headerIconContainer}>
+              <Icon name="account-plus-outline" size={28} color="#6A5AE0" />
+            </View>
+            <View>
+              <Text style={styles.headerTitle}>Add Family Member</Text>
+              <Text style={styles.headerSubtitle}>Add members to link expenses</Text>
+            </View>
+          </View>
         </View>
 
-        <Text style={styles.label}>Relationship</Text>
-        <View style={styles.dropdownWrapper}>
-          <Icon name="group" size={20} color="#666" style={{marginLeft: 10}} />
-          <Picker
-            selectedValue={relation}
-            onValueChange={(itemValue) => setRelation(itemValue)}
-            style={styles.picker}
-            dropdownIconColor="#000"
+        {/* FORM CONTAINER */}
+        <View style={styles.form}>
+          <Text style={styles.label}>Name</Text>
+          <View style={styles.inputCard}>
+            <Icon name="account-outline" size={20} color="#555" style={styles.fieldIcon} />
+            <TextInput
+              placeholder="Member Name"
+              placeholderTextColor="#999"
+              style={styles.textInput}
+              value={name}
+              onChangeText={setName}
+            />
+          </View>
+
+          <Text style={styles.label}>Relationship</Text>
+          <View style={styles.inputCard}>
+            <Icon name="account-group-outline" size={20} color="#555" style={styles.fieldIcon} />
+            <View style={styles.pickerWrapper}>
+              <Picker
+                selectedValue={relation}
+                onValueChange={(itemValue) => setRelation(itemValue)}
+                style={styles.picker}
+              >
+                <Picker.Item label="Sister" value="Sister" />
+                <Picker.Item label="Brother" value="Brother" />
+                <Picker.Item label="Son" value="Son" />
+                <Picker.Item label="Daughter" value="Daughter" />
+                <Picker.Item label="Father" value="Father" />
+                <Picker.Item label="Mother" value="Mother" />
+                <Picker.Item label="Husband" value="Husband" />
+                <Picker.Item label="Wife" value="Wife" />
+              </Picker>
+            </View>
+          </View>
+
+          <TouchableOpacity 
+            style={[styles.saveBtn, loading && { opacity: 0.7 }]} 
+            activeOpacity={0.8}
+            onPress={handleSaveMember}
+            disabled={loading}
           >
-            <Picker.Item label="Sister" value="Sister" />
-            <Picker.Item label="Brother" value="Brother" />
-            <Picker.Item label="Son" value="Son" />
-            <Picker.Item label="Daughter" value="Daughter" />
-            <Picker.Item label="Father" value="Father" />
-            <Picker.Item label="Mother" value="Mother" />
-            <Picker.Item label="Husband" value="Husband" />
-            <Picker.Item label="Wife" value="Wife" />
-          </Picker>
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <Icon name="content-save-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+                <Text style={styles.saveBtnText}>Save Member</Text>
+              </>
+            )}
+          </TouchableOpacity>
         </View>
-      </View>
 
-      <TouchableOpacity 
-        style={[styles.button, loading && { opacity: 0.7 }]} 
-        onPress={handleSaveMember}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.btnText}>Save Member</Text>
-        )}
-      </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f2f2' },
-  header: { padding: 20, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
-  back: { color: '#fff', fontSize: 16 },
-  title: { color: '#fff', fontSize: 24, fontWeight: 'bold', marginTop: 10 },
-  card: { backgroundColor: '#fff', margin: 15, padding: 20, borderRadius: 15, elevation: 3 },
-  label: { fontSize: 14, fontWeight: 'bold', color: '#555', marginBottom: 5, marginTop: 10 },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eee', borderRadius: 10, paddingHorizontal: 10, marginVertical: 5 },
-  input: { flex: 1, padding: 12, color: '#000' },
-  dropdownWrapper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#eee', borderRadius: 10, marginVertical: 5 },
-  picker: { flex: 1, color: '#000' },
-  button: { backgroundColor: '#5A35F0', margin: 15, padding: 18, borderRadius: 15, alignItems: 'center' },
-  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 }
+  container: { flex: 1, backgroundColor: '#F7F8FA' },
+  header: {
+    backgroundColor: '#6A5AE0',
+    paddingTop: 15,
+    paddingBottom: 25,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  backBtn: { flexDirection: 'row', alignItems: 'center', marginBottom: 15 },
+  backText: { color: '#fff', fontSize: 16, marginLeft: 2 },
+  headerContent: { flexDirection: 'row', alignItems: 'center' },
+  headerIconContainer: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+  },
+  headerTitle: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
+  headerSubtitle: { color: '#E0DBFF', fontSize: 13, marginTop: 2 },
+  form: { paddingHorizontal: 20, paddingTop: 10 },
+  label: { fontSize: 13, color: '#666', fontWeight: '600', marginTop: 12, marginBottom: 6 },
+  inputCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 12,
+  },
+  fieldIcon: { marginRight: 8 },
+  pickerWrapper: { flex: 1, justifyContent: 'center' },
+  picker: { color: '#2D3748', marginLeft: -10 },
+  textInput: { flex: 1, color: '#2D3748', fontSize: 14, fontWeight: '500' },
+  saveBtn: {
+    backgroundColor: '#5A35F0',
+    height: 48,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justify: 'center',
+    alignItems: 'center',
+    marginTop: 25,
+    elevation: 2,
+  },
+  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });
