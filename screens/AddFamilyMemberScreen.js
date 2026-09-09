@@ -229,6 +229,8 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
             <Picker.Item label="Daughter" value="Daughter" />
             <Picker.Item label="Father" value="Father" />
             <Picker.Item label="Mother" value="Mother" />
+            <Picker.Item label="Husband" value="Husband" />
+            <Picker.Item label="Wife" value="Wife" />
           </Picker>
         </View>
       </View>

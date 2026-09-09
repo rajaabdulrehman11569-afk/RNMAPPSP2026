@@ -14,6 +14,8 @@ import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import AddIncomeScreen from './screens/AddIncomeScreen';
 import AddExpenseScreen from './screens/AddExpenseScreen';
+import ChildrenExpenseScreen from './screens/ChildrenExpenseScreen';
+import ZakatExpenseScreen from './screens/ZakatExpenseScreen';
 import IncomeListScreen from './screens/IncomeListScreen';
 import ExpenseListScreen from './screens/ExpenseListScreen';
 import ReportsScreen from './screens/ReportsScreen';
@@ -33,6 +35,8 @@ export default function App() {
         <Stack.Screen name="LogIn" component={LoginScreen} />
         <Stack.Screen name="AddIncome" component={AddIncomeScreen} />
         <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
+        <Stack.Screen name="ChildrenExpense" component={ChildrenExpenseScreen} />
+        <Stack.Screen name="ZakatExpense" component={ZakatExpenseScreen} />
         <Stack.Screen name="IncomeList" component={IncomeListScreen} />
         <Stack.Screen name="ExpenseList" component={ExpenseListScreen} />
         
