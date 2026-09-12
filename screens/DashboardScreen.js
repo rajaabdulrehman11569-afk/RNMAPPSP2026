@@ -9,47 +9,70 @@ import {
   ActivityIndicator
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useIsFocused } from '@react-navigation/native'; // Screen refresh ke liye
+import { useIsFocused } from '@react-navigation/native';
 
 const screenHeight = Dimensions.get('window').height;
 
 export default function Dashboard({ navigation, route }) {
-  const isFocused = useIsFocused(); // Jab bhi screen pe ayenge ye trigger hoga
+  const isFocused = useIsFocused();
   const user = route.params?.user;
   const userId = user?.uid || user?.UID || 1;
 
   const [loading, setLoading] = useState(true);
   const [income, setIncome] = useState(0);
   const [expense, setExpense] = useState(0);
+  const [childExpenseTotal, setChildExpenseTotal] = useState(0);
   const [balance, setBalance] = useState(0);
+
+  const API_BASE = "http://192.168.43.126:5007/api";
 
   const fetchDashboardData = async () => {
     try {
-      // API Calls
-      const [incRes, expRes] = await Promise.all([
-        fetch(`http://192.168.43.126:5007/api/Income`),
-        fetch(`http://192.168.43.126:5007/api/Expense`)
+      // 1. Pehle user ke saare children fetch karein taake har child ke expenses mil sakein
+      const childrenRes = await fetch(`${API_BASE}/Child/byUser/${userId}`);
+      let childrenData = [];
+      if (childrenRes.ok) {
+        childrenData = await childrenRes.json();
+      }
+
+      // 2. Saari APIs ko aik sath call karein (Income, Expense, aur saare Children ke Expenses)
+      const childExpensePromises = childrenData.map(child => 
+        fetch(`${API_BASE}/Child/Expense/${child.CID || child.cid || child.id}`).then(res => res.ok ? res.json() : [])
+      );
+
+      const [incRes, expRes, ...childExpensesResults] = await Promise.all([
+        fetch(`${API_BASE}/Income`),
+        fetch(`${API_BASE}/Expense`),
+        ...childExpensePromises
       ]);
 
       const incData = await incRes.json();
       const expData = await expRes.json();
-
-      // Current Month Filter (April 2026)
-      const currentMonth = new Date().getMonth();
 
       // Calculate Total Income for this user
       const totalInc = incData
         .filter(item => (item.UID || item.uid) == userId)
         .reduce((sum, item) => sum + parseFloat(item.Amount || item.amount || 0), 0);
 
-      // Calculate Total Expense for this user
+      // Calculate Total Regular Expense for this user
       const totalExp = expData
         .filter(item => (item.UID || item.uid) == userId)
         .reduce((sum, item) => sum + parseFloat(item.Amount || item.amount || 0), 0);
 
+      // Calculate Total Child Expenses for this user's children
+      let totalChildExp = 0;
+      childExpensesResults.forEach(childExpList => {
+        childExpList.forEach(item => {
+          if ((item.UID || item.uid) == userId) {
+            totalChildExp += parseFloat(item.TotalAmount || item.totalAmount || 0);
+          }
+        });
+      });
+
       setIncome(totalInc);
-      setExpense(totalExp);
-      setBalance(totalInc - totalExp); // 🔥 Auto Calculation
+      setExpense(totalExp + totalChildExp); // Regular expenses + Child expenses total combine kar diye hain
+      setChildExpenseTotal(totalChildExp);
+      setBalance(totalInc - (totalExp + totalChildExp)); // 🔥 Remaining Balance mein se Child Expense bhi minus ho gaya
     } catch (error) {
       console.log("Dashboard Fetch Error:", error);
     } finally {
@@ -153,7 +176,7 @@ const styles = StyleSheet.create({
   miniTitle: { fontSize: 11, color: '#777', marginTop: 8 },
   miniAmount: { fontSize: 14, fontWeight: 'bold', color: '#333' },
   body: { flex: 1, padding: 20 },
-  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', marginBottom: 15 },
+  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#333',marginBottom: 15 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   card: {
     width: '48%',

@@ -35,19 +35,15 @@ export default function AddExpenseScreen({ navigation, route }) {
   };
 
   const handleCategoryChange = (itemValue) => {
-    if (itemValue === 'ChildrenExpenses') {
-      setTimeout(() => {
-        navigation.navigate('ChildrenExpense', { user });
-      }, 100);
-      setCategory('Grocery');
+    if (itemValue === 'AddChild') {
+      // Seedha AddChildScreen par navigate kare ga
+      navigation.navigate('AddChildScreen', { user });
+      return;
     } else if (itemValue === 'ZakatExpense') {
-      setTimeout(() => {
-        navigation.navigate('ZakatExpense', { user });
-      }, 100);
-      setCategory('Grocery');
-    } else {
-      setCategory(itemValue);
+      navigation.navigate('ZakatExpense', { user });
+      return;
     }
+    setCategory(itemValue);
   };
 
   const handleSaveExpense = async () => {
@@ -107,7 +103,7 @@ export default function AddExpenseScreen({ navigation, route }) {
             dropdownIconColor="black"
           >
             <Picker.Item label="🛒 Grocery" value="Grocery" color="#000" />
-            <Picker.Item label="👶 Children Expenses (Open Screen)" value="ChildrenExpenses" color="#E53935" />
+            <Picker.Item label="👶 Add Child" value="AddChild" color="#E53935" />
             <Picker.Item label="💰 Zakat Payment (Open Screen)" value="ZakatExpense" color="#E53935" />
             <Picker.Item label="⚡ Electricity Bill" value="Electricity" color="#000" />
             <Picker.Item label="🔥 Gas Bill" value="Gas" color="#000" />
