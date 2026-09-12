@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,11 +15,40 @@ import { Picker } from '@react-native-picker/picker';
 
 export default function AddFamilyMemberScreen({ navigation, route }) {
   const user = route.params?.user;
-  const userId = parseInt(user?.uid || user?.UID || user?.id || 1);
+  const userId = parseInt(user?.uid || user?.UID || user?.id || user?.UserId || 1);
 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('Brother');
   const [loading, setLoading] = useState(false);
+
+  // List States
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [fetchingList, setFetchingList] = useState(false);
+
+  // API Base URL
+  const API_BASE_URL = "http://192.168.43.126:5007/api/FamilyMember";
+
+  useEffect(() => {
+    fetchFamilyMembers();
+  }, [userId]);
+
+  const fetchFamilyMembers = async () => {
+    setFetchingList(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/byUser/${userId}`);
+
+      if (response.ok) {
+        const data = await response.json();
+        setFamilyMembers(data);
+      } else {
+        console.log("Failed to fetch family members:", response.status);
+      }
+    } catch (error) {
+      console.log("Fetch Error:", error);
+    } finally {
+      setFetchingList(false);
+    }
+  };
 
   const handleSaveMember = async () => {
     if (!name.trim()) {
@@ -35,7 +64,7 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
     };
 
     try {
-      const response = await fetch("http://192.168.43.126:5007/api/FamilyMember", {
+      const response = await fetch(API_BASE_URL, {
         method: "POST",
         headers: {
           "Accept": "application/json",
@@ -46,14 +75,14 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
 
       if (response.ok) {
         Alert.alert("Success", "Family Member Added! ✅");
-        navigation.goBack();
+        setName('');
+        fetchFamilyMembers(); // Reload list after saving
       } else {
         const responseText = await response.text();
         Alert.alert("Error", responseText || "Could not add member");
       }
     } catch (error) {
-      console.log("Post Error:", error);
-      Alert.alert("Connection Error", "API server not reachable. Check network and IP.");
+      Alert.alert("Connection Error", "API server not reachable.");
     } finally {
       setLoading(false);
     }
@@ -62,7 +91,7 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        
+
         {/* HEADER */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()}>
@@ -76,7 +105,7 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
             </View>
             <View>
               <Text style={styles.headerTitle}>Add Family Member</Text>
-              <Text style={styles.headerSubtitle}>Add members to link expenses</Text>
+              <Text style={styles.headerSubtitle}>User ID: {userId}</Text>
             </View>
           </View>
         </View>
@@ -116,8 +145,8 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
             </View>
           </View>
 
-          <TouchableOpacity 
-            style={[styles.saveBtn, loading && { opacity: 0.7 }]} 
+          <TouchableOpacity
+            style={[styles.saveBtn, loading && { opacity: 0.7 }]}
             activeOpacity={0.8}
             onPress={handleSaveMember}
             disabled={loading}
@@ -131,6 +160,42 @@ export default function AddFamilyMemberScreen({ navigation, route }) {
               </>
             )}
           </TouchableOpacity>
+
+          {/* FAMILY MEMBERS LIST DISPLAY */}
+          <View style={styles.listHeaderContainer}>
+            <Text style={styles.listTitle}>Existing Family Members ({familyMembers.length})</Text>
+            <TouchableOpacity onPress={fetchFamilyMembers}>
+              <Icon name="refresh" size={22} color="#6A5AE0" />
+            </TouchableOpacity>
+          </View>
+
+          {fetchingList ? (
+            <ActivityIndicator size="small" color="#6A5AE0" style={{ marginTop: 20 }} />
+          ) : familyMembers.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No family members added yet.</Text>
+            </View>
+          ) : (
+            familyMembers.map((item, index) => {
+              // Casing fallback (CamelCase / PascalCase both handled)
+              const memberName = item.Name || item.name;
+              const memberRelation = item.Relationship || item.relationship;
+              const id = item.MemberID || item.memberID || index.toString();
+
+              return (
+                <View key={id} style={styles.memberCard}>
+                  <View style={styles.avatarIcon}>
+                    <Icon name="account-circle-outline" size={36} color="#6A5AE0" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.memberName}>{memberName}</Text>
+                    <Text style={styles.memberRelation}>{memberRelation}</Text>
+                  </View>
+                </View>
+              );
+            })
+          )}
+
         </View>
 
       </ScrollView>
@@ -183,10 +248,35 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     flexDirection: 'row',
-    justify: 'center',
+    justifyContent: 'center',
     alignItems: 'center',
     marginTop: 25,
     elevation: 2,
   },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+
+  // List Styling
+  listHeaderContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 25,
+    marginBottom: 12,
+  },
+  listTitle: { fontSize: 15, fontWeight: 'bold', color: '#333' },
+  memberCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  avatarIcon: { marginRight: 12 },
+  memberName: { fontSize: 15, fontWeight: 'bold', color: '#2D3748' },
+  memberRelation: { fontSize: 13, color: '#718096' },
+  emptyContainer: { alignItems: 'center', marginTop: 20 },
+  emptyText: { color: '#A0AEC0', fontSize: 14 },
 });

@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Alert
+  Alert,
+  Modal
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Picker } from '@react-native-picker/picker';
@@ -18,18 +19,30 @@ export default function AddExpenseScreen({ navigation, route }) {
   const [category, setCategory] = useState('Grocery');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]); 
+  
+  // Custom Date States
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
 
-  // Fixed Navigation Handler matching App.js route names
+  const API_BASE = "http://192.168.43.126:5007/api";
+
+  // Date Formatting Helper (YYYY-MM-DD)
+  const formatDate = (dateObj) => {
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const handleCategoryChange = (itemValue) => {
     if (itemValue === 'ChildrenExpenses') {
       setTimeout(() => {
-        navigation.navigate('ChildrenExpense', { user }); // Corrected screen name
+        navigation.navigate('ChildrenExpense', { user });
       }, 100);
       setCategory('Grocery');
     } else if (itemValue === 'ZakatExpense') {
       setTimeout(() => {
-        navigation.navigate('ZakatExpense', { user }); // Corrected screen name
+        navigation.navigate('ZakatExpense', { user });
       }, 100);
       setCategory('Grocery');
     } else {
@@ -38,13 +51,13 @@ export default function AddExpenseScreen({ navigation, route }) {
   };
 
   const handleSaveExpense = async () => {
-    if (!amount || !date) {
-      Alert.alert("Error", "Please fill Amount and Date");
+    if (!amount) {
+      Alert.alert("Error", "Please fill Amount");
       return;
     }
 
     try {
-      const response = await fetch("http://192.168.43.126:5007/api/Expense", {
+      const response = await fetch(`${API_BASE}/Expense`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -52,7 +65,7 @@ export default function AddExpenseScreen({ navigation, route }) {
           Category: category,
           Description: description || "",
           Amount: parseFloat(amount),
-          Date: date.trim()
+          Date: formatDate(selectedDate)
         })
       });
 
@@ -66,6 +79,12 @@ export default function AddExpenseScreen({ navigation, route }) {
       console.log("Submit Error:", error);
       Alert.alert("Error", "Connection failed! Check if your backend is running.");
     }
+  };
+
+  const changeDateDays = (days) => {
+    const newDate = new Date(selectedDate);
+    newDate.setDate(newDate.getDate() + days);
+    setSelectedDate(newDate);
   };
 
   return (
@@ -123,20 +142,81 @@ export default function AddExpenseScreen({ navigation, route }) {
         />
       </View>
 
+      {/* CLICKABLE CALENDAR INPUT FIELD */}
       <View style={styles.card}>
-        <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
-        <TextInput
-          placeholder="2026-04-15"
-          placeholderTextColor="#888"
-          value={date}
-          onChangeText={setDate}
-          style={styles.input}
-        />
+        <Text style={styles.label}>Date</Text>
+        <TouchableOpacity 
+          style={styles.datePickerInput}
+          activeOpacity={0.7}
+          onPress={() => setShowCalendarModal(true)}
+        >
+          <Text style={styles.dateText}>{formatDate(selectedDate)}</Text>
+          <Text style={{ fontSize: 18 }}>📅</Text>
+        </TouchableOpacity>
       </View>
 
       <TouchableOpacity style={styles.button} onPress={handleSaveExpense}>
         <Text style={styles.btnText}>Save Expense</Text>
       </TouchableOpacity>
+
+      {/* CALENDAR SELECTION MODAL */}
+      <Modal
+        visible={showCalendarModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowCalendarModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.calendarCard}>
+            <Text style={styles.modalTitle}>Select Date</Text>
+            
+            <View style={styles.dateSelectorRow}>
+              <TouchableOpacity style={styles.dateNavBtn} onPress={() => changeDateDays(-1)}>
+                <Text style={styles.navBtnText}>‹</Text>
+              </TouchableOpacity>
+              
+              <View style={{ alignItems: 'center' }}>
+                <Text style={styles.selectedDateText}>{formatDate(selectedDate)}</Text>
+                <Text style={{ color: '#777', fontSize: 12 }}>
+                  {selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}
+                </Text>
+              </View>
+
+              <TouchableOpacity style={styles.dateNavBtn} onPress={() => changeDateDays(1)}>
+                <Text style={styles.navBtnText}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.quickDateRow}>
+              <TouchableOpacity 
+                style={styles.quickDateChip} 
+                onPress={() => setSelectedDate(new Date())}
+              >
+                <Text style={styles.quickDateChipText}>Today</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.quickDateChip} 
+                onPress={() => {
+                  const yesterday = new Date();
+                  yesterday.setDate(yesterday.getDate() - 1);
+                  setSelectedDate(yesterday);
+                }}
+              >
+                <Text style={styles.quickDateChipText}>Yesterday</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity 
+              style={styles.confirmBtn}
+              onPress={() => setShowCalendarModal(false)}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
     </ScrollView>
   );
 }
@@ -152,5 +232,70 @@ const styles = StyleSheet.create({
   dropdownWrapper: { backgroundColor: '#f9f9f9', borderRadius: 10, borderWidth: 1, borderColor: '#eee' },
   picker: { color: '#000' },
   button: { backgroundColor: '#E53935', margin: 20, padding: 18, borderRadius: 15, alignItems: 'center', elevation: 5 },
-  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 18 }
+  btnText: { color: '#fff', fontWeight: 'bold', fontSize: 18 },
+  
+  // Date Field Styles
+  datePickerInput: {
+    backgroundColor: '#f9f9f9',
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#eee',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center'
+  },
+  dateText: { color: '#000', fontWeight: 'bold', fontSize: 16 },
+
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  calendarCard: {
+    width: '85%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 5,
+  },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 15 },
+  dateSelectorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginVertical: 10,
+  },
+  dateNavBtn: {
+    backgroundColor: '#E53935',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  navBtnText: { color: '#fff', fontSize: 22, fontWeight: 'bold', marginTop: -2 },
+  selectedDateText: { fontSize: 18, fontWeight: 'bold', color: '#2D3748' },
+  quickDateRow: { flexDirection: 'row', marginTop: 15, marginBottom: 20 },
+  quickDateChip: {
+    backgroundColor: '#FFEBEE',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginHorizontal: 5,
+    borderWidth: 1,
+    borderColor: '#FFCDD2',
+  },
+  quickDateChipText: { color: '#C62828', fontSize: 12, fontWeight: '600' },
+  confirmBtn: {
+    backgroundColor: '#E53935',
+    width: '100%',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  }
 });

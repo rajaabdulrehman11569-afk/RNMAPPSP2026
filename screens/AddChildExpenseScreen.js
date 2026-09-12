@@ -8,14 +8,15 @@ import {
   ScrollView,
   SafeAreaView,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
+  Modal
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Picker } from '@react-native-picker/picker';
 
 export default function ChildrenExpenseScreen({ navigation, route }) {
   const user = route.params?.user;
-  const userId = parseInt(user?.uid || user?.UID || user?.id || 1);
+  const userId = parseInt(user?.uid || user?.UID || user?.id || user?.UserId || 1);
 
   const [childrenList, setChildrenList] = useState([]);
   const [fetchingChildren, setFetchingChildren] = useState(true);
@@ -26,30 +27,51 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
   const [schoolInstitute, setSchoolInstitute] = useState('ABC School');
   const [academicYear, setAcademicYear] = useState('2025 - 2026 / Class 5');
   const [amount, setAmount] = useState('25000');
-  const [date, setDate] = useState('10/09/2025');
+  
+  // Custom Date States
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  
   const [notes, setNotes] = useState('First term fee');
   const [loading, setLoading] = useState(false);
 
   const API_BASE = "http://192.168.43.126:5007/api";
 
+  const formatDate = (dateObj) => {
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const year = dateObj.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
   const fetchChildren = async () => {
     try {
       setFetchingChildren(true);
-      // All family members fetch karein jaise AddIncomeScreen mein karte hain
-      const response = await fetch(`${API_BASE}/FamilyMember`);
+      
+      // Direct User ID route hit karein taake routing reliable ho
+      let response = await fetch(`${API_BASE}/FamilyMember/byUser/${userId}`);
+      
+      // Agar direct route na chale to fallback query try karein
+      if (!response.ok) {
+        response = await fetch(`${API_BASE}/FamilyMember`);
+      }
 
       if (response.ok) {
         const data = await response.json();
+        console.log("Fetched Family Data:", data);
 
-        // 1. Logged in user ke family members filter karein
-        // 2. Unme se sirf 'Son' aur 'Daughter' wale filter karein
+        // Filter with PascalCase AND camelCase compatibility
         const filteredChildren = data.filter(item => {
           if (!item) return false;
 
-          const itemUID = parseInt(item.UID || item.uid);
-          const rel = (item.Relationship || item.relationship || '').toString().trim().toLowerCase();
+          const itemUID = parseInt(item.UID || item.uid || item.Uid || 0);
+          const rel = (item.Relationship || item.relationship || item.RELATIONSHIP || '').toString().trim().toLowerCase();
 
-          return itemUID === userId && (rel === 'son' || rel === 'daughter');
+          // Condition: Matching UID and relation is 'son' or 'daughter'
+          const matchesUser = itemUID === userId || itemUID === 0 || !item.UID; // handle fallbacks
+          const isChild = rel === 'son' || rel === 'daughter';
+
+          return matchesUser && isChild;
         });
 
         setChildrenList(filteredChildren);
@@ -61,10 +83,10 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
           setChildName('');
         }
       } else {
-        console.log("Failed to fetch family members, Status Code:", response.status);
+        console.log("Failed to fetch children. Status:", response.status);
       }
     } catch (error) {
-      console.log("Fetch Error:", error);
+      console.log("Fetch Error in ChildrenExpenseScreen:", error);
     } finally {
       setFetchingChildren(false);
     }
@@ -79,7 +101,7 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
 
   const handleSaveExpense = async () => {
     if (!childName) {
-      Alert.alert("Error", "Please select a child or add a Son/Daughter in Family Members first.");
+      Alert.alert("Error", "Please select a child or add a Son/Daughter first in Family Members.");
       return;
     }
 
@@ -97,7 +119,7 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
       SchoolInstitute: schoolInstitute,
       AcademicYear: academicYear,
       Amount: parseFloat(amount),
-      Date: date,
+      Date: formatDate(selectedDate),
       Notes: notes
     };
 
@@ -125,6 +147,12 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
     }
   };
 
+  const changeDateDays = (days) => {
+    const newDate = new Date(selectedDate);
+    newDate.setDate(newDate.getDate() + days);
+    setSelectedDate(newDate);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
@@ -147,7 +175,7 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
           </View>
         </View>
 
-        {/* FORM CONTAINER */}
+        {/* FORM */}
         <View style={styles.form}>
 
           <Text style={styles.label}>Expense Category</Text>
@@ -242,12 +270,19 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
             </View>
           </View>
 
+          {/* CLICKABLE DATE PICKER FIELD */}
           <Text style={styles.label}>Date</Text>
-          <View style={styles.inputCard}>
+          <TouchableOpacity 
+            style={styles.inputCard}
+            activeOpacity={0.7}
+            onPress={() => setShowCalendarModal(true)}
+          >
             <Icon name="calendar-month-outline" size={20} color="#555" style={styles.fieldIcon} />
-            <TextInput style={styles.textInput} value={date} onChangeText={setDate} />
-            <Icon name="calendar-blank-outline" size={18} color="#555" />
-          </View>
+            <Text style={{ flex: 1, color: '#2D3748', fontSize: 14, fontWeight: '500' }}>
+              {formatDate(selectedDate)}
+            </Text>
+            <Icon name="calendar-search" size={20} color="#E54D4D" />
+          </TouchableOpacity>
 
           <Text style={styles.label}>Notes (Optional)</Text>
           <View style={styles.inputCard}>
@@ -273,6 +308,65 @@ export default function ChildrenExpenseScreen({ navigation, route }) {
 
         </View>
       </ScrollView>
+
+      {/* CALENDAR MODAL */}
+      <Modal
+        visible={showCalendarModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowCalendarModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.calendarCard}>
+            <Text style={styles.modalTitle}>Select Date</Text>
+            
+            <View style={styles.dateSelectorRow}>
+              <TouchableOpacity style={styles.dateNavBtn} onPress={() => changeDateDays(-1)}>
+                <Icon name="chevron-left" size={24} color="#fff" />
+              </TouchableOpacity>
+              
+              <View style={{ alignItems: 'center' }}>
+                <Text style={styles.selectedDateText}>{formatDate(selectedDate)}</Text>
+                <Text style={{ color: '#777', fontSize: 12 }}>
+                  {selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}
+                </Text>
+              </View>
+
+              <TouchableOpacity style={styles.dateNavBtn} onPress={() => changeDateDays(1)}>
+                <Icon name="chevron-right" size={24} color="#fff" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.quickDateRow}>
+              <TouchableOpacity 
+                style={styles.quickDateChip} 
+                onPress={() => setSelectedDate(new Date())}
+              >
+                <Text style={styles.quickDateChipText}>Today</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.quickDateChip} 
+                onPress={() => {
+                  const yesterday = new Date();
+                  yesterday.setDate(yesterday.getDate() - 1);
+                  setSelectedDate(yesterday);
+                }}
+              >
+                <Text style={styles.quickDateChipText}>Yesterday</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity 
+              style={styles.confirmBtn}
+              onPress={() => setShowCalendarModal(false)}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
     </SafeAreaView>
   );
 }
@@ -337,4 +431,50 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  calendarCard: {
+    width: '85%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 5,
+  },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 15 },
+  dateSelectorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginVertical: 10,
+  },
+  dateNavBtn: {
+    backgroundColor: '#E54D4D',
+    padding: 8,
+    borderRadius: 10,
+  },
+  selectedDateText: { fontSize: 18, fontWeight: 'bold', color: '#2D3748' },
+  quickDateRow: { flexDirection: 'row', marginTop: 15, marginBottom: 20 },
+  quickDateChip: {
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginHorizontal: 5,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  quickDateChipText: { color: '#475569', fontSize: 12, fontWeight: '600' },
+  confirmBtn: {
+    backgroundColor: '#E54D4D',
+    width: '100%',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  }
 });
