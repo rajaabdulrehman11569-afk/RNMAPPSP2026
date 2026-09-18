@@ -14,6 +14,10 @@ import AddExpenseScreen from './screens/AddExpenseScreen';
 import AddChildScreen from './screens/AddChildScreen';
 import AddChildExpenseScreen from './screens/AddChildExpenseScreen';
 import ChildrenExpenseListScreen from './screens/ChildrenExpenseListScreen';
+import AddZakatAssetScreen from './screens/AddZakatAssetScreen';
+import SavedAssetsListScreen from './screens/SavedAssetsListScreen';
+import ZakatStatusScreen from './screens/ZakatStatusScreen';
+import ZakatPaymentHistoryScreen from './screens/ZakatPaymentHistoryScreen';
 import IncomeListScreen from './screens/IncomeListScreen';
 import ExpenseListScreen from './screens/ExpenseListScreen';
 import ReportsScreen from './screens/ReportsScreen';
@@ -36,6 +40,10 @@ export default function App() {
         <Stack.Screen name="AddChildScreen" component={AddChildScreen} />
         <Stack.Screen name="AddChildExpense" component={AddChildExpenseScreen} />
         <Stack.Screen name="ChildrenExpenseListScreen" component={ChildrenExpenseListScreen} />
+        <Stack.Screen name="AddZakatAsset" component={AddZakatAssetScreen} />
+        <Stack.Screen name="SavedAssetsList" component={SavedAssetsListScreen} />
+        <Stack.Screen name="ZakatStatus" component={ZakatStatusScreen} />
+        <Stack.Screen name="ZakatPaymentHistory" component={ZakatPaymentHistoryScreen} />
         <Stack.Screen name="IncomeList" component={IncomeListScreen} />
         <Stack.Screen name="ExpenseList" component={ExpenseListScreen} />
       </Stack.Navigator>

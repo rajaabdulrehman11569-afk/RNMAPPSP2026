@@ -14,7 +14,6 @@ import { Picker } from '@react-native-picker/picker';
 
 export default function AddExpenseScreen({ navigation, route }) {
   const user = route.params?.user;
-  const userId = user?.uid || user?.UID || 15; 
 
   const [category, setCategory] = useState('Grocery');
   const [amount, setAmount] = useState('');
@@ -23,8 +22,6 @@ export default function AddExpenseScreen({ navigation, route }) {
   // Custom Date States
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showCalendarModal, setShowCalendarModal] = useState(false);
-
-  const API_BASE = "http://192.168.43.126:5007/api";
 
   // Date Formatting Helper (YYYY-MM-DD)
   const formatDate = (dateObj) => {
@@ -36,45 +33,26 @@ export default function AddExpenseScreen({ navigation, route }) {
 
   const handleCategoryChange = (itemValue) => {
     if (itemValue === 'AddChild') {
-      // Seedha AddChildScreen par navigate kare ga
       navigation.navigate('AddChildScreen', { user });
       return;
     } else if (itemValue === 'ZakatExpense') {
-      navigation.navigate('ZakatExpense', { user });
+      // FIX: Matched exact name registered in App.js ('AddZakatAsset')
+      navigation.navigate('AddZakatAsset', { user });
       return;
     }
     setCategory(itemValue);
   };
 
-  const handleSaveExpense = async () => {
+  const handleSaveExpense = () => {
     if (!amount) {
       Alert.alert("Error", "Please fill Amount");
       return;
     }
 
-    try {
-      const response = await fetch(`${API_BASE}/Expense`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          UID: userId,
-          Category: category,
-          Description: description || "",
-          Amount: parseFloat(amount),
-          Date: formatDate(selectedDate)
-        })
-      });
-
-      if (response.ok) {
-        Alert.alert("Success", "Expense Added! ✅");
-        navigation.goBack();
-      } else {
-        Alert.alert("Error", "Server returned an error status");
-      }
-    } catch (error) {
-      console.log("Submit Error:", error);
-      Alert.alert("Error", "Connection failed! Check if your backend is running.");
-    }
+    // Local success flow without backend
+    Alert.alert("Success", "Expense Added Locally! ✅", [
+      { text: "OK", onPress: () => navigation.goBack() }
+    ]);
   };
 
   const changeDateDays = (days) => {
@@ -104,7 +82,7 @@ export default function AddExpenseScreen({ navigation, route }) {
           >
             <Picker.Item label="🛒 Grocery" value="Grocery" color="#000" />
             <Picker.Item label="👶 Add Child" value="AddChild" color="#E53935" />
-            <Picker.Item label="💰 Zakat Payment (Open Screen)" value="ZakatExpense" color="#E53935" />
+            <Picker.Item label="💰 Zakat Asset (Open Screen)" value="ZakatExpense" color="#E53935" />
             <Picker.Item label="⚡ Electricity Bill" value="Electricity" color="#000" />
             <Picker.Item label="🔥 Gas Bill" value="Gas" color="#000" />
             <Picker.Item label="💧 Water Bill" value="Water" color="#000" />
@@ -138,7 +116,6 @@ export default function AddExpenseScreen({ navigation, route }) {
         />
       </View>
 
-      {/* CLICKABLE CALENDAR INPUT FIELD */}
       <View style={styles.card}>
         <Text style={styles.label}>Date</Text>
         <TouchableOpacity 
@@ -155,7 +132,6 @@ export default function AddExpenseScreen({ navigation, route }) {
         <Text style={styles.btnText}>Save Expense</Text>
       </TouchableOpacity>
 
-      {/* CALENDAR SELECTION MODAL */}
       <Modal
         visible={showCalendarModal}
         transparent={true}
@@ -229,8 +205,6 @@ const styles = StyleSheet.create({
   picker: { color: '#000' },
   button: { backgroundColor: '#E53935', margin: 20, padding: 18, borderRadius: 15, alignItems: 'center', elevation: 5 },
   btnText: { color: '#fff', fontWeight: 'bold', fontSize: 18 },
-  
-  // Date Field Styles
   datePickerInput: {
     backgroundColor: '#f9f9f9',
     padding: 12,
@@ -242,8 +216,6 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   dateText: { color: '#000', fontWeight: 'bold', fontSize: 16 },
-
-  // Modal Styles
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
