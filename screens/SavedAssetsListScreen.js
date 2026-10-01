@@ -567,7 +567,6 @@ export default function SavedAssetsListScreen({ navigation, route }) {
       console.log("--- FETCHING ASSETS FOR USER ---");
       console.log("UserId:", userId);
 
-      // Direct call to user-specific endpoint
       const response = await fetch(`${API_BASE}/ZakatAssets/byUser/${userId}`);
       
       if (response.ok) {
@@ -605,18 +604,18 @@ export default function SavedAssetsListScreen({ navigation, route }) {
   };
 
   // --- OPEN MODAL FOR EDITING ---
-  const handleOpenEdit = (item) => {
-    setIsEditing(true);
-    setEditingId(item.id || item.Id);
-    setEditingDateAdded(item.dateAdded || item.DateAdded || '');
-    setTitle(item.title || item.Title || '');
-    setWeight(item.weight?.toString() || item.Weight?.toString() || '');
-    setPurity(item.purity || item.Purity || '');
-    setPrice(item.price?.toString() || item.Price?.toString() || '');
-    setOtherDetails(item.otherDetails || item.OtherDetails || '');
-    setIcon(item.icon || item.Icon || '🪙');
-    setModalVisible(true);
-  };
+  // const handleOpenEdit = (item) => {
+  //   setIsEditing(true);
+  //   setEditingId(item.id || item.Id);
+  //   setEditingDateAdded(item.dateAdded || item.DateAdded || '');
+  //   setTitle(item.title || item.Title || '');
+  //   setWeight(item.weight?.toString() || item.Weight?.toString() || '');
+  //   setPurity(item.purity || item.Purity || '');
+  //   setPrice(item.price?.toString() || item.Price?.toString() || '');
+  //   setOtherDetails(item.otherDetails || item.OtherDetails || '');
+  //   setIcon(item.icon || item.Icon || '🪙');
+  //   setModalVisible(true);
+  // };
 
   // --- SAVE OR UPDATE ASSET ---
   const handleSaveAsset = async () => {
@@ -633,7 +632,7 @@ export default function SavedAssetsListScreen({ navigation, route }) {
       Purity: purity,
       Price: price ? parseFloat(price) : null,
       OtherDetails: otherDetails || '',
-      DateAdded: isEditing && editingDateAdded ? editingDateAdded : new Date().toLocaleDateString(),
+      DateAdded: isEditing && editingDateAdded ? editingDateAdded : new Date().toISOString().split('T')[0],
       Icon: icon || '🪙'
     };
 
@@ -670,36 +669,36 @@ export default function SavedAssetsListScreen({ navigation, route }) {
   };
 
   // --- DELETE ASSET FROM DATABASE ---
-  const handleDelete = (id, titleText) => {
-    Alert.alert(
-      'Delete Asset',
-      `Are you sure you want to delete ${titleText}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const response = await fetch(`${API_BASE}/ZakatAssets/${id}`, {
-                method: 'DELETE',
-              });
+  // const handleDelete = (id, titleText) => {
+  //   Alert.alert(
+  //     'Delete Asset',
+  //     `Are you sure you want to delete ${titleText}?`,
+  //     [
+  //       { text: 'Cancel', style: 'cancel' },
+  //       {
+  //         text: 'Delete',
+  //         style: 'destructive',
+  //         onPress: async () => {
+  //           try {
+  //             const response = await fetch(`${API_BASE}/ZakatAssets/${id}`, {
+  //               method: 'DELETE',
+  //             });
 
-              if (response.ok) {
-                setAssets((prevAssets) => prevAssets.filter((item) => (item.id || item.Id) !== id));
-                Alert.alert('Success', 'Asset deleted successfully.');
-              } else {
-                Alert.alert('Error', 'Failed to delete asset from database.');
-              }
-            } catch (error) {
-              console.error(error);
-              Alert.alert('Network Error', 'Could not connect to the server.');
-            }
-          }
-        }
-      ]
-    );
-  };
+  //             if (response.ok) {
+  //               setAssets((prevAssets) => prevAssets.filter((item) => (item.id || item.Id) !== id));
+  //               Alert.alert('Success', 'Asset deleted successfully.');
+  //             } else {
+  //               Alert.alert('Error', 'Failed to delete asset from database.');
+  //             }
+  //           } catch (error) {
+  //             console.error(error);
+  //             Alert.alert('Network Error', 'Could not connect to the server.');
+  //           }
+  //         }
+  //       }
+  //     ]
+  //   );
+  // };
 
   return (
     <View style={styles.container}>
@@ -720,10 +719,30 @@ export default function SavedAssetsListScreen({ navigation, route }) {
         ) : (
           assets.map((item, index) => {
             const itemId = item.id || item.Id || index;
+            const itemTitle = (item.title || item.Title || '').toLowerCase();
+            
+            // Direct icon checking from database or fallback
+            let itemIcon = item.icon || item.Icon;
+            if (!itemIcon || typeof itemIcon !== 'string' || itemIcon.trim() === '') {
+              if (itemTitle.includes('silver')) {
+                itemIcon = '🥈';
+              } else if (itemTitle.includes('ring')) {
+                itemIcon = '💍';
+              } else if (itemTitle.includes('bangles')) {
+                itemIcon = '⭕';
+              } else if (itemTitle.includes('necklace')) {
+                itemIcon = '📿';
+              } else {
+                itemIcon = '🪙';
+              }
+            }
+
             return (
               <View key={itemId} style={styles.card}>
                 <View style={styles.leftSection}>
-                  <Text style={styles.iconText}>{item.icon || item.Icon || '🪙'}</Text>
+                  <View style={styles.iconContainerBox}>
+                    <Text style={styles.iconText}>{itemIcon}</Text>
+                  </View>
                   <View style={styles.infoContainer}>
                     <Text style={styles.cardTitle}>{item.title || item.Title}</Text>
                     <Text style={styles.cardDetail}>Weight: {item.weight || item.Weight}</Text>
@@ -734,8 +753,8 @@ export default function SavedAssetsListScreen({ navigation, route }) {
                   </View>
                 </View>
 
-                {/* ACTION BUTTONS (EDIT & DELETE) */}
-                <View style={styles.actionButtons}>
+                {/* ACTION BUTTONS (EDIT & DELETE) - KEPT COMMENTED */}
+                {/* <View style={styles.actionButtons}>
                   <TouchableOpacity
                     style={styles.editButton}
                     onPress={() => handleOpenEdit(item)}
@@ -748,7 +767,7 @@ export default function SavedAssetsListScreen({ navigation, route }) {
                   >
                     <Text style={styles.actionIcon}>🗑️</Text>
                   </TouchableOpacity>
-                </View>
+                </View> */}
               </View>
             );
           })
@@ -916,13 +935,21 @@ const styles = StyleSheet.create({
   },
   leftSection: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flex: 1,
   },
-  iconText: {
-    fontSize: 24,
+  iconContainerBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#F0F4F8',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 12,
-    marginTop: 2,
+  },
+  iconText: {
+    fontSize: 22,
+    color: '#000',
   },
   infoContainer: {
     flex: 1,

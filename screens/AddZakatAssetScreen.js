@@ -408,8 +408,24 @@ export default function AddZakatAssetScreen({ navigation, route }) {
   // ----------------------------------------------------------------------
 
   const categories = ['Gold', 'Silver'];
-  const goldTypes = ['Ring', 'Bangles', 'Necklace', 'Earrings', 'Gold Bar (24K)', 'Other'];
-  const silverTypes = ['Silver Jewelry', 'Silver Coins', 'Silver Utensils', 'Other'];
+  
+  // 🔥 Updated asset types with icons
+  const goldTypes = [
+    { label: 'Ring', icon: '💍' },
+    { label: 'Bangles', icon: '⭕' },
+    { label: 'Necklace', icon: '📿' },
+    { label: 'Earrings', icon: '✨' },
+    { label: 'Gold Bar (24K)', icon: '🪙' },
+    { label: 'Other', icon: '📦' }
+  ];
+
+  const silverTypes = [
+    { label: 'Silver Jewelry', icon: '💍' },
+    { label: 'Silver Coins', icon: '🪙' },
+    { label: 'Silver Utensils', icon: '🥣' },
+    { label: 'Other', icon: '📦' }
+  ];
+
   const currentAssetTypes = category === 'Gold' ? goldTypes : silverTypes;
   const karatList = ['24K', '22K', '21K', '18K'];
 
@@ -523,6 +539,16 @@ export default function AddZakatAssetScreen({ navigation, route }) {
           onChangeText={setWeight}
         />
 
+        <Text style={styles.label}>Estimated Price (Optional)</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter price in Rs"
+          placeholderTextColor="#888"
+          keyboardType="numeric"
+          value={price}
+          onChangeText={setPrice}
+        />
+
         <Text style={styles.label}>Acquisition Date (For Hawl Tracking)</Text>
         <TouchableOpacity 
           style={styles.datePickerInput}
@@ -610,13 +636,14 @@ export default function AddZakatAssetScreen({ navigation, route }) {
                 <TouchableOpacity
                   style={styles.modalItem}
                   onPress={() => {
-                    setAssetType(item);
+                    setAssetType(item.label);
                     setTypeModalVisible(false);
                   }}
                 >
-                  <Text style={styles.radioIcon}>{assetType === item ? '◉ ' : '○ '}</Text>
-                  <Text style={[styles.modalItemText, assetType === item && styles.selectedItemText]}>
-                    {item}
+                  <Text style={{ fontSize: 16, marginRight: 8 }}>{item.icon}</Text>
+                  <Text style={styles.radioIcon}>{assetType === item.label ? '◉ ' : '○ '}</Text>
+                  <Text style={[styles.modalItemText, assetType === item.label && styles.selectedItemText]}>
+                    {item.label}
                   </Text>
                 </TouchableOpacity>
               )}

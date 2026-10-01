@@ -489,11 +489,11 @@ export default function AddChildExpensesScreen({ navigation, route }) {
     'Van / Transport Fee',
     'Academy Fee',
     'Stationary & Books',
-    'School Uniform',
-    'Canteen / Pocket Money',
-    'Tuition Fee',
-    'Extra-curricular Activities',
-    'Other Expense'
+    //'School Uniform',
+  //  'Canteen / Pocket Money',
+  //  'Tuition Fee',
+    //'Extra-curricular Activities',
+    //'Other Expense'
   ];
 
   const [selectedCategory, setSelectedCategory] = useState('School Fee');
