@@ -15,7 +15,7 @@ export default function AddChildScreen({ navigation, route }) {
 
   const [childName, setChildName] = useState('');
   const [relationship, setRelationship] = useState('Son');
-  const [childrenList, setChildrenList] = useState([]); // Dummy data hata kar khali array rakh di hai
+  const [childrenList, setChildrenList] = useState([]);
 
   const API_BASE = "http://192.168.43.126:5007/api";
 
@@ -126,11 +126,12 @@ export default function AddChildScreen({ navigation, route }) {
                 <Text style={styles.childRelation}>{item.relation}</Text>
               </View>
 
+              {/* Directly navigates to AddChildExpense screen */}
               <TouchableOpacity 
                 style={styles.expensesButton}
                 onPress={() => navigation.navigate('AddChildExpense', { user, child: item })}
               >
-                <Text style={styles.expensesButtonText}>Expenses</Text>
+                <Text style={styles.expensesButtonText}>Add Expense</Text>
               </TouchableOpacity>
             </View>
           ))
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
   expensesButton: {
     backgroundColor: '#4A7C59',
     paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingHorizontal: 15,
     borderRadius: 10
   },
   expensesButtonText: {

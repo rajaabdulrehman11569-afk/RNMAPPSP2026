@@ -22,6 +22,8 @@ import IncomeListScreen from './screens/IncomeListScreen';
 import ExpenseListScreen from './screens/ExpenseListScreen';
 import ReportsScreen from './screens/ReportsScreen';
 import AddFamilyMemberScreen from './screens/AddFamilyMemberScreen';
+import AssignedExpensesListScreen from './screens/AssignedExpensesListScreen';
+import RecurringExpensesListScreen from './screens/RecurringExpensesListScreen';
 
 const Stack = createStackNavigator();
 
@@ -46,6 +48,8 @@ export default function App() {
         <Stack.Screen name="ZakatPaymentHistory" component={ZakatPaymentHistoryScreen} />
         <Stack.Screen name="IncomeList" component={IncomeListScreen} />
         <Stack.Screen name="ExpenseList" component={ExpenseListScreen} />
+        <Stack.Screen name="AssignedExpensesList" component={AssignedExpensesListScreen} />
+        <Stack.Screen name="RecurringExpensesList" component={RecurringExpensesListScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -144,8 +144,8 @@ export default function AddIncomeScreen({ navigation, route }) {
               <Picker.Item label="-- Choose Member --" value="" color="#999" />
               
               <Picker.Item
-                label="You"
-                value={user?.name || user?.Name || 'You'}
+                label="Me"
+                value={user?.name || user?.Name || 'Me'}
                 color="#000"
               />
 
